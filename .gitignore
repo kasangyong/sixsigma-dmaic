@@ -6,3 +6,14 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+
+# local exploration
+scratch/
+
+# row-level derived data (regenerate with scripts/)
+reports/define/loss_components.csv
+reports/measure/yield_vs_counter.csv
+reports/analyze/campaigns.csv
+reports/improve/merge_plan_gap1.csv
+reports/improve/merge_plan_gap2.csv
+reports/improve/merge_plan_gap3.csv
