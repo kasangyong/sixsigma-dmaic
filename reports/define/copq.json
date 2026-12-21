@@ -1,0 +1,23 @@
+{
+  "analysis_batches": 621,
+  "analysis_campaigns": 129,
+  "months": 17,
+  "first_ym": 201811,
+  "last_ym": 202003,
+  "mean_loss_pct": 1.849070853462158,
+  "size_weighted_loss_pct": 1.618152744606995,
+  "lost_tablets": 10041058.500000002,
+  "lost_tablets_per_year": 7087806.000000002,
+  "median_batch_size": 960000.0,
+  "lost_batch_equivalents_per_year": 7.383131250000002,
+  "cost_per_year_eur": {
+    "low": 35439.03000000001,
+    "mid": 141756.12000000005,
+    "high": 354390.3000000001
+  },
+  "cost_per_tablet_eur": {
+    "low": 0.005,
+    "mid": 0.02,
+    "high": 0.05
+  }
+}

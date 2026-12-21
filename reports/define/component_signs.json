@@ -1,0 +1,22 @@
+{
+  "startup": {
+    "negative_batches": 0,
+    "positive_tablets": 3646489.0,
+    "negative_tablets": 0.0
+  },
+  "run_waste": {
+    "negative_batches": 1,
+    "positive_tablets": 1419173.00000954,
+    "negative_tablets": -3.200000719516538e-06
+  },
+  "other_tableting": {
+    "negative_batches": 21,
+    "positive_tablets": 4357451.369991361,
+    "negative_tablets": -29019.36999769996
+  },
+  "post_tableting": {
+    "negative_batches": 202,
+    "positive_tablets": 951590.2000000002,
+    "negative_tablets": -304625.6999999994
+  }
+}
