@@ -1,0 +1,8 @@
+# raw and derived data are never committed
+data/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
