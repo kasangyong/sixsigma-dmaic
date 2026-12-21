@@ -1,0 +1,312 @@
+{
+  "I1_main_rule": {
+    "rule": "campaign length >= 3 batches",
+    "estimator": "improve.h2_judge: OLS loss ~ comply + log(size) + strength; no first-batch covariate (mediator)",
+    "expected_effect_pp": -0.816,
+    "ci95_campaign_bootstrap": [
+      -1.299,
+      -0.438
+    ],
+    "one_sided_p_boot_ge0": 0.0,
+    "bootstrap_dropped_degenerate": 0,
+    "campaigns_comply": 83,
+    "campaigns_not": 46,
+    "campaigns_not_by_strength": {
+      "5": 18,
+      "10": 9,
+      "20": 7,
+      "40": 12
+    },
+    "batches_comply": 557,
+    "batches_not": 64,
+    "effect_by_strength_pp": {
+      "5": -1.339,
+      "10": -0.639,
+      "20": -0.968,
+      "40": -0.148
+    },
+    "effect_by_strength_ci95": {
+      "5": [
+        -2.278,
+        -0.766
+      ],
+      "10": [
+        -1.037,
+        -0.116
+      ],
+      "20": [
+        -2.851,
+        0.245
+      ],
+      "40": [
+        -0.85,
+        0.444
+      ]
+    },
+    "effect_by_strength_bootstrap_dropped": {
+      "5": 0,
+      "10": 0,
+      "20": 4,
+      "40": 0
+    },
+    "implicit_strength_weights_analysis": {
+      "5": 0.286,
+      "10": 0.299,
+      "20": 0.172,
+      "40": 0.243
+    },
+    "check_sum_w_times_effect_by_strength": -0.777
+  },
+  "I2_sensitivity": {
+    "without_batch82": {
+      "effect_pp": -0.666,
+      "ci95": [
+        -0.982,
+        -0.373
+      ]
+    },
+    "inv_n_model": {
+      "coef_pp": 1.354,
+      "ci95": [
+        0.683,
+        2.191
+      ],
+      "meaning": "loss difference between a 1-batch campaign and an infinitely long one"
+    }
+  },
+  "I3_merge_scenario": {
+    "max_len_by_strength": {
+      "5": 17,
+      "10": 10,
+      "20": 13,
+      "40": 6
+    },
+    "goal_gap_tablets_period": 887893,
+    "first_effect_by_strength_pp": {
+      "main_total_first_effect": {
+        "5": 1.995,
+        "10": 0.686,
+        "20": 0.538,
+        "40": 0.696
+      },
+      "lower_bound_startup_only": {
+        "5": 0.48,
+        "10": 0.139,
+        "20": 0.171,
+        "40": 0.488
+      },
+      "without_batch82": {
+        "5": 1.995,
+        "10": 0.686,
+        "20": 0.418,
+        "40": 0.696
+      }
+    },
+    "1": {
+      "changeovers_removed": 15,
+      "by_strength": {
+        "5": 4,
+        "10": 5,
+        "20": 4,
+        "40": 2
+      },
+      "campaigns_after": 114,
+      "max_pull_forward_months": 1,
+      "main_total_first_effect": {
+        "saved_tablets_period": 312552,
+        "saved_tablets_per_year": 220625,
+        "standardised_loss_after_pct": 1.568,
+        "share_of_gap_to_goal_closed": 0.35,
+        "standardised_after_ci95": [
+          1.555,
+          1.581
+        ],
+        "saved_ci95": [
+          229054,
+          392073
+        ]
+      },
+      "lower_bound_startup_only": {
+        "saved_tablets_period": 81327,
+        "saved_tablets_per_year": 57407,
+        "standardised_loss_after_pct": 1.605,
+        "share_of_gap_to_goal_closed": 0.09
+      },
+      "without_batch82": {
+        "saved_tablets_period": 307953,
+        "saved_tablets_per_year": 217378,
+        "standardised_loss_after_pct": 1.569,
+        "share_of_gap_to_goal_closed": 0.35
+      }
+    },
+    "2": {
+      "changeovers_removed": 19,
+      "by_strength": {
+        "5": 5,
+        "10": 6,
+        "20": 5,
+        "40": 3
+      },
+      "campaigns_after": 110,
+      "max_pull_forward_months": 2,
+      "main_total_first_effect": {
+        "saved_tablets_period": 349417,
+        "saved_tablets_per_year": 246647,
+        "standardised_loss_after_pct": 1.562,
+        "share_of_gap_to_goal_closed": 0.39,
+        "standardised_after_ci95": [
+          1.548,
+          1.576
+        ],
+        "saved_ci95": [
+          259276,
+          434096
+        ]
+      },
+      "lower_bound_startup_only": {
+        "saved_tablets_period": 93727,
+        "saved_tablets_per_year": 66160,
+        "standardised_loss_after_pct": 1.603,
+        "share_of_gap_to_goal_closed": 0.11
+      },
+      "without_batch82": {
+        "saved_tablets_period": 343381,
+        "saved_tablets_per_year": 242386,
+        "standardised_loss_after_pct": 1.563,
+        "share_of_gap_to_goal_closed": 0.39
+      }
+    },
+    "3": {
+      "changeovers_removed": 25,
+      "by_strength": {
+        "5": 8,
+        "10": 6,
+        "20": 6,
+        "40": 5
+      },
+      "campaigns_after": 104,
+      "max_pull_forward_months": 3,
+      "main_total_first_effect": {
+        "saved_tablets_period": 481319,
+        "saved_tablets_per_year": 339755,
+        "standardised_loss_after_pct": 1.541,
+        "share_of_gap_to_goal_closed": 0.54,
+        "standardised_after_ci95": [
+          1.521,
+          1.562
+        ],
+        "saved_ci95": [
+          351271,
+          605423
+        ]
+      },
+      "lower_bound_startup_only": {
+        "saved_tablets_period": 133004,
+        "saved_tablets_per_year": 93885,
+        "standardised_loss_after_pct": 1.597,
+        "share_of_gap_to_goal_closed": 0.15
+      },
+      "without_batch82": {
+        "saved_tablets_period": 473846,
+        "saved_tablets_per_year": 334480,
+        "standardised_loss_after_pct": 1.542,
+        "share_of_gap_to_goal_closed": 0.53
+      }
+    },
+    "baseline_standardised_pct": 1.618,
+    "goal_standardised_pct": 1.475
+  },
+  "I4_secondary_rules": {
+    "R2a_lactose_sieve0045": {
+      "definition": "lactose residue on 0.045 mm <= 17.0 % (analysis median)",
+      "expected_effect_pp": -0.474,
+      "ci95": [
+        -0.761,
+        -0.21
+      ],
+      "campaigns_comply": 102,
+      "campaigns_not": 27,
+      "campaigns_tied_or_missing": 0,
+      "lot_cluster_ci95": [
+        -0.742,
+        -0.206
+      ],
+      "distinct_values": {
+        "15": 64,
+        "17": 431,
+        "18": 46,
+        "19": 80
+      },
+      "lactose_lots": 13,
+      "lactose_lots_not_complying": 5
+    },
+    "R2b_cyl_height": {
+      "definition": "cylinder height >= analysis-period median of the same product code",
+      "expected_effect_pp": -0.242,
+      "ci95": [
+        -0.444,
+        -0.037
+      ],
+      "campaigns_comply": 62,
+      "campaigns_not": 56,
+      "campaigns_tied_or_missing": 11
+    }
+  },
+  "I4_thresholds": {
+    "lactose_sieve0045_limit": 17.0,
+    "cyl_height_median_by_code": {
+      "1": 1.9387,
+      "2": 1.7307,
+      "3": 2.0675,
+      "4": 2.5009,
+      "5": 0.8501,
+      "6": 0.9963,
+      "7": 0.9973,
+      "8": 1.4553,
+      "9": 0.9976,
+      "10": 1.07,
+      "11": 0.834,
+      "12": 0.9606,
+      "13": 1.6281,
+      "14": 0.8075,
+      "15": 2.5115,
+      "16": 0.7339,
+      "17": 2.0202,
+      "18": 1.6786,
+      "19": 1.93,
+      "20": 2.618,
+      "21": 1.92,
+      "22": 1.7028,
+      "23": 2.1135,
+      "24": 2.6119,
+      "25": 1.8627
+    }
+  },
+  "I5_doe_power": {
+    "residual_sd_first_batches_code_fe_excl82": {
+      "loss": 1.142,
+      "startup": 0.56,
+      "other_tableting": 0.741
+    },
+    "n_first_batches": 128,
+    "power_16_runs_df5": {
+      "sigma_0.5": {
+        "0.3": 0.17,
+        "0.5": 0.37,
+        "0.7": 0.61,
+        "1.0": 0.89
+      },
+      "sigma_1.0": {
+        "0.3": 0.08,
+        "0.5": 0.13,
+        "0.7": 0.21,
+        "1.0": 0.37
+      }
+    },
+    "runs_for_80pct_power_on_startup": {
+      "0.3": 112,
+      "0.5": 42
+    },
+    "changeovers_per_month_analysis": 7.6
+  }
+}
