@@ -1,0 +1,200 @@
+{
+  "batch": {
+    "batch": 82,
+    "code": 7,
+    "strength_mg": 20,
+    "size": 1200000,
+    "campaign_id": "7-20",
+    "campaign_pos": 1,
+    "campaign_len": 1,
+    "start_ym": 201901,
+    "loss": 9.432000000000002,
+    "startup": 0.6830833333333334,
+    "run_waste": 0.22441666666666668,
+    "other_tableting": 8.661500000000002,
+    "post_tableting": -0.13700000000000045,
+    "tbl_yield": 90.431,
+    "batch_yield": 90.568,
+    "counter_yield": 98.58333333333333,
+    "ts_incomplete": false,
+    "flag_any": false
+  },
+  "reconciliation": {
+    "median_diff_pp": -0.131,
+    "robust_sd_pp": 0.407,
+    "batch82_diff_pp": -8.152,
+    "batch82_robust_z": -19.7,
+    "corrected_diff_pp": -0.152,
+    "corrected_robust_z": -0.05,
+    "batches_recorded_below_counter_by_2pp": [
+      82,
+      149
+    ],
+    "batches_abs_diff_gt_2pp": 21,
+    "threshold_in_robust_sd_below_median": 4.6,
+    "threshold_in_robust_sd_above_median": 5.2,
+    "abs_diff_gt_2pp_excluding_ts_incomplete": 5,
+    "n_excluding_ts_incomplete": 605,
+    "batches_just_below_threshold": [
+      10,
+      119,
+      528,
+      529
+    ],
+    "n": 621
+  },
+  "digit_fit_likelihood_ratio": {
+    "density_record_error": 0.978,
+    "density_real_loss_approx": 1.0,
+    "ratio": 0.98
+  },
+  "final_yield_independence": {
+    "share_post_tableting_negative": 0.325,
+    "share_post_tableting_exactly_zero": 0.18,
+    "note": "negative net post-tableting loss in many batches suggests batch_yield is not simply derived from tbl_yield; not conclusive"
+  },
+  "weight_rsd": {
+    "batch82_rsd": 9.9,
+    "batch82_cap_from_min_max": 1.137,
+    "median_rsd_all": 0.99,
+    "cap_assumption": "n = 20 tablets, cap = range/2/mean*100*sqrt(20/19)",
+    "batches_rsd_above_cap": 19,
+    "n_with_min_max": 611,
+    "batches_rsd_above_cap_list": [
+      82,
+      99,
+      119,
+      159,
+      206,
+      227,
+      237,
+      245,
+      319,
+      364,
+      365,
+      446,
+      529,
+      524,
+      527,
+      528,
+      530,
+      532,
+      535
+    ],
+    "batches_rsd_above_worst_case_cap_n2": [
+      82,
+      99,
+      206,
+      245,
+      319,
+      365,
+      446,
+      529,
+      524,
+      527,
+      535
+    ],
+    "batch82_ratio_to_worst_case_cap": 6.31,
+    "median_ratio_rsd_to_cap_when_above": 1.53,
+    "batch82_ratio_rsd_to_cap": 8.7
+  },
+  "process_profile_vs_code": {
+    "n_code_batches": 8,
+    "vars": {
+      "tbl_speed_0_duration": {
+        "batch82": 109.333,
+        "code_median": 48.5,
+        "share_of_code_below": 0.75
+      },
+      "tbl_speed_change": {
+        "batch82": 2.333,
+        "code_median": 2.542,
+        "share_of_code_below": 0.38
+      },
+      "fom_change": {
+        "batch82": 19.0,
+        "code_median": 15.5,
+        "share_of_code_below": 0.5
+      },
+      "startup_waste": {
+        "batch82": 8197.0,
+        "code_median": 7451.5,
+        "share_of_code_below": 0.5
+      },
+      "SREL_production_max": {
+        "batch82": 9.2,
+        "code_median": 6.55,
+        "share_of_code_below": 0.88
+      },
+      "main_CompForce mean": {
+        "batch82": 8.787,
+        "code_median": 9.033,
+        "share_of_code_below": 0.25
+      },
+      "Startup_tbl_fill_maxDifference": {
+        "batch82": 0.52,
+        "code_median": 0.37,
+        "share_of_code_below": 0.62
+      }
+    }
+  },
+  "release_tests": {
+    "dissolution_av": {
+      "batch82": 89.33,
+      "percentile_in_analysis": 32.9,
+      "min": 83.5,
+      "max": 102.67
+    },
+    "dissolution_min": {
+      "batch82": 87.0,
+      "percentile_in_analysis": 57.3,
+      "min": 74.0,
+      "max": 100.0
+    },
+    "impurities_total": {
+      "batch82": 0.09,
+      "percentile_in_analysis": 44.3,
+      "min": 0.05,
+      "max": 0.6
+    },
+    "resodual_solvent": {
+      "batch82": 0.04,
+      "percentile_in_analysis": 51.4,
+      "min": 0.0,
+      "max": 0.24
+    }
+  },
+  "sensitivity_analyze": {
+    "all": {
+      "first_effect_pp": 1.011,
+      "first_ci95": [
+        0.813,
+        1.21
+      ],
+      "campaign_len_ge3_effect_pp": -0.816,
+      "campaign_len_ge3_p": 0.0001118925191078854
+    },
+    "without_82": {
+      "first_effect_pp": 0.966,
+      "first_ci95": [
+        0.775,
+        1.156
+      ],
+      "campaign_len_ge3_effect_pp": -0.666,
+      "campaign_len_ge3_p": 0.0003653435460970571
+    },
+    "82_corrected": {
+      "first_effect_pp": 0.959,
+      "first_ci95": [
+        0.769,
+        1.149
+      ],
+      "campaign_len_ge3_effect_pp": -0.651,
+      "campaign_len_ge3_p": 0.00041718863686334226
+    }
+  },
+  "baseline_20mg_weighted": {
+    "as_recorded": 1.62,
+    "if_corrected": 1.572
+  }
+}
