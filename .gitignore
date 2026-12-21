@@ -10,6 +10,7 @@ __pycache__/
 # local exploration
 scratch/
 *.egg-info/
+docs/portfolio-summary.md
 
 # row-level derived data (regenerate with scripts/)
 reports/define/loss_components.csv
