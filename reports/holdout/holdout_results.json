@@ -1,0 +1,537 @@
+{
+  "mode": "holdout",
+  "batches": 384,
+  "campaigns": 58,
+  "by_strength": {
+    "5": {
+      "batches": 23,
+      "campaigns": 3
+    },
+    "10": {
+      "batches": 91,
+      "campaigns": 12
+    },
+    "20": {
+      "batches": 237,
+      "campaigns": 33
+    },
+    "40": {
+      "batches": 33,
+      "campaigns": 10
+    }
+  },
+  "ts_incomplete": 0,
+  "H1_H4": {
+    "half_width_90": 1.404,
+    "main": {
+      "batches": 384,
+      "mae_model": 0.5764,
+      "mae_baseline": 0.6643,
+      "mae_diff": -0.0879,
+      "mae_diff_ci95": [
+        -0.145,
+        -0.03
+      ],
+      "H1_pass": true,
+      "coverage": 0.9583,
+      "coverage_ci95": [
+        0.937,
+        0.977
+      ],
+      "H4_pass": false
+    },
+    "sensitivity": {
+      "excl_ts_incomplete_5pp": {
+        "batches": 384,
+        "mae_model": 0.5764,
+        "mae_baseline": 0.6643,
+        "mae_diff": -0.0879,
+        "mae_diff_ci95": [
+          -0.145,
+          -0.03
+        ],
+        "H1_pass": true,
+        "coverage": 0.9583,
+        "coverage_ci95": [
+          0.937,
+          0.977
+        ],
+        "H4_pass": false
+      },
+      "excl_counter_diff_gt_2pp": {
+        "batches": 384,
+        "mae_model": 0.5764,
+        "mae_baseline": 0.6643,
+        "mae_diff": -0.0879,
+        "mae_diff_ci95": [
+          -0.145,
+          -0.03
+        ],
+        "H1_pass": true,
+        "coverage": 0.9583,
+        "coverage_ci95": [
+          0.937,
+          0.977
+        ],
+        "H4_pass": false
+      },
+      "excl_shared_api_lots": {
+        "shared_lots": 10,
+        "batches": 334,
+        "mae_model": 0.5385,
+        "mae_baseline": 0.6381,
+        "mae_diff": -0.0995,
+        "mae_diff_ci95": [
+          -0.162,
+          -0.036
+        ],
+        "H1_pass": true,
+        "coverage": 0.9641,
+        "coverage_ci95": [
+          0.942,
+          0.983
+        ],
+        "H4_pass": false
+      },
+      "with_api_lot_effect": {
+        "batches": 384,
+        "mae_model": 0.5728,
+        "mae_baseline": 0.6643,
+        "mae_diff": -0.0915,
+        "mae_diff_ci95": [
+          -0.148,
+          -0.034
+        ],
+        "H1_pass": true,
+        "coverage": 0.9583,
+        "coverage_ci95": [
+          0.937,
+          0.977
+        ],
+        "H4_pass": false
+      }
+    }
+  },
+  "H2": {
+    "truncated_campaigns_excluded": [
+      "15-181"
+    ],
+    "main": {
+      "campaigns_comply": 55,
+      "campaigns_not": 2,
+      "batches": 383,
+      "status": "not_judgeable",
+      "reason": "fewer than 8 campaigns in a group",
+      "H2": "not_judgeable"
+    },
+    "campaigns_by_strength": {
+      "5": {
+        "comply": 3,
+        "not": 0
+      },
+      "10": {
+        "comply": 12,
+        "not": 0
+      },
+      "20": {
+        "comply": 33,
+        "not": 0
+      },
+      "40": {
+        "comply": 7,
+        "not": 2
+      }
+    },
+    "sensitivity": {
+      "incl_truncated": {
+        "campaigns_comply": 55,
+        "campaigns_not": 3,
+        "batches": 384,
+        "status": "not_judgeable",
+        "reason": "fewer than 8 campaigns in a group",
+        "H2": "not_judgeable"
+      },
+      "excl_ts_incomplete_5pp": {
+        "campaigns_comply": 55,
+        "campaigns_not": 2,
+        "batches": 383,
+        "status": "not_judgeable",
+        "reason": "fewer than 8 campaigns in a group",
+        "H2": "not_judgeable"
+      },
+      "excl_counter_diff_gt_2pp": {
+        "campaigns_comply": 55,
+        "campaigns_not": 2,
+        "batches": 383,
+        "status": "not_judgeable",
+        "reason": "fewer than 8 campaigns in a group",
+        "H2": "not_judgeable"
+      }
+    },
+    "H2_prime": {
+      "status": "not computed: H2 not judgeable"
+    }
+  },
+  "H2_secondary": {
+    "R2a": {
+      "campaigns_comply": 20,
+      "campaigns_not": 37,
+      "batches": 374,
+      "status": "not_judgeable",
+      "reason": "rank-deficient design",
+      "campaigns_tied_or_missing": 1,
+      "p_two_sided": 1.0,
+      "p_holm": 1.0,
+      "confirmed": false
+    },
+    "R2b": {
+      "campaigns_comply": 15,
+      "campaigns_not": 41,
+      "batches": 378,
+      "status": "not_judgeable",
+      "reason": "rank-deficient design",
+      "campaigns_tied_or_missing": 2,
+      "p_two_sided": 1.0,
+      "p_holm": 1.0,
+      "confirmed": false
+    }
+  },
+  "H3": {
+    "threshold_any": 0.0696,
+    "batches": 384,
+    "signal_batches": 24,
+    "rate_any": 0.0625,
+    "H3": "pass",
+    "rate_by_chart": {
+      "A": 0.0104,
+      "B": 0.0573,
+      "C": 0.0026,
+      "D": 0.0026
+    },
+    "by_strength": {
+      "5": {
+        "batches": 23,
+        "campaigns": 3,
+        "mean_resid_sd": 0.639,
+        "se": 0.205,
+        "threshold": 0.41,
+        "B_signals": 0
+      },
+      "10": {
+        "batches": 91,
+        "campaigns": 12,
+        "mean_resid_sd": 0.579,
+        "se": 0.213,
+        "threshold": 0.427,
+        "B_signals": 8
+      },
+      "20": {
+        "batches": 237,
+        "campaigns": 33,
+        "mean_resid_sd": -0.148,
+        "se": 0.124,
+        "threshold": 0.3,
+        "B_signals": 9
+      },
+      "40": {
+        "batches": 33,
+        "campaigns": 10,
+        "mean_resid_sd": -0.729,
+        "se": 0.18,
+        "threshold": 0.361,
+        "B_signals": 5
+      }
+    },
+    "traceable_share": 0.917,
+    "signals": [
+      {
+        "batch": 697,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 1.989,
+        "z": 1.65,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "other_tableting,post_tableting"
+      },
+      {
+        "batch": 698,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 2.083,
+        "z": 1.75,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "other_tableting"
+      },
+      {
+        "batch": 699,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 2.888,
+        "z": 2.48,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "other_tableting"
+      },
+      {
+        "batch": 700,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 2.178,
+        "z": 1.85,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "other_tableting"
+      },
+      {
+        "batch": 701,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 1.989,
+        "z": 1.65,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "other_tableting"
+      },
+      {
+        "batch": 702,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 1.468,
+        "z": 0.98,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 703,
+        "strength_mg": 10,
+        "campaign_id": "13-139",
+        "loss": 1.657,
+        "z": 1.25,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": ""
+      },
+      {
+        "batch": 749,
+        "strength_mg": 10,
+        "campaign_id": "13-149",
+        "loss": 1.799,
+        "z": 0.11,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "startup"
+      },
+      {
+        "batch": 627,
+        "strength_mg": 20,
+        "campaign_id": "17-132",
+        "loss": 0.212,
+        "z": -3.49,
+        "A": true,
+        "B": false,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "other_tableting,post_tableting"
+      },
+      {
+        "batch": 631,
+        "strength_mg": 20,
+        "campaign_id": "17-132",
+        "loss": 0.35,
+        "z": -2.53,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": ""
+      },
+      {
+        "batch": 633,
+        "strength_mg": 20,
+        "campaign_id": "17-132",
+        "loss": 0.12,
+        "z": -4.58,
+        "A": true,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "startup,post_tableting"
+      },
+      {
+        "batch": 634,
+        "strength_mg": 20,
+        "campaign_id": "17-132",
+        "loss": 0.673,
+        "z": -1.27,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "run_waste,post_tableting"
+      },
+      {
+        "batch": 635,
+        "strength_mg": 20,
+        "campaign_id": "17-132",
+        "loss": 0.396,
+        "z": -2.29,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 636,
+        "strength_mg": 20,
+        "campaign_id": "17-132",
+        "loss": 0.719,
+        "z": -1.14,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "run_waste,post_tableting"
+      },
+      {
+        "batch": 640,
+        "strength_mg": 20,
+        "campaign_id": "23-134",
+        "loss": 0.581,
+        "z": -2.21,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 641,
+        "strength_mg": 20,
+        "campaign_id": "23-134",
+        "loss": 1.18,
+        "z": -0.19,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 642,
+        "strength_mg": 20,
+        "campaign_id": "23-134",
+        "loss": 0.442,
+        "z": -2.08,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 643,
+        "strength_mg": 20,
+        "campaign_id": "23-134",
+        "loss": 0.581,
+        "z": -1.55,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 789,
+        "strength_mg": 20,
+        "campaign_id": "17-155",
+        "loss": 12.027,
+        "z": 4.27,
+        "A": true,
+        "B": false,
+        "C": false,
+        "D": true,
+        "components_outside_ref": "startup,run_waste,other_tableting"
+      },
+      {
+        "batch": 736,
+        "strength_mg": 40,
+        "campaign_id": "15-145",
+        "loss": -0.909,
+        "z": -6.54,
+        "A": true,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "startup,other_tableting,post_tableting"
+      },
+      {
+        "batch": 737,
+        "strength_mg": 40,
+        "campaign_id": "15-145",
+        "loss": 0.62,
+        "z": -1.73,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      },
+      {
+        "batch": 738,
+        "strength_mg": 40,
+        "campaign_id": "15-145",
+        "loss": 0.517,
+        "z": -2.08,
+        "A": false,
+        "B": true,
+        "C": true,
+        "D": false,
+        "components_outside_ref": "startup"
+      },
+      {
+        "batch": 881,
+        "strength_mg": 40,
+        "campaign_id": "15-167",
+        "loss": 0.517,
+        "z": -2.08,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "startup,run_waste"
+      },
+      {
+        "batch": 959,
+        "strength_mg": 40,
+        "campaign_id": "15-178",
+        "loss": 0.599,
+        "z": -1.8,
+        "A": false,
+        "B": true,
+        "C": false,
+        "D": false,
+        "components_outside_ref": "post_tableting"
+      }
+    ]
+  }
+}
