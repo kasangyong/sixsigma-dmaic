@@ -19,3 +19,11 @@ reports/analyze/campaigns.csv
 reports/improve/merge_plan_gap1.csv
 reports/improve/merge_plan_gap2.csv
 reports/improve/merge_plan_gap3.csv
+
+# intro video work folder (renders are large; derived from unlicensed data)
+video/
+
+# dark posters kept local only (not part of the report)
+scripts/run_posters.py
+scripts/build_poster_cache.py
+reports/figures/poster_*
