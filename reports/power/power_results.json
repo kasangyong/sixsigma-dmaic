@@ -1,0 +1,323 @@
+{
+  "note": "Planning only, not verification: draws analysis-period campaigns, so it assumes a follow-up study looks like 2018-11..2020-03.",
+  "estimator": "improve.h2_effect; one-sided alpha 0.025; CR1 campaign-cluster t, G-1 df",
+  "n1_compliant": 50,
+  "n_sim": 2000,
+  "pooled_effect_analysis": -0.816,
+  "within_strength_effect_analysis": {
+    "5": -1.339,
+    "10": -0.639,
+    "20": -0.968,
+    "40": -0.148
+  },
+  "pools_campaigns": {
+    "short": {
+      "5": 18,
+      "10": 9,
+      "20": 7,
+      "40": 12
+    },
+    "compliant": {
+      "5": 20,
+      "10": 20,
+      "20": 31,
+      "40": 12
+    }
+  },
+  "grid": {
+    "0.0": {
+      "8": {
+        "power": 0.032,
+        "mean_estimate": -0.003,
+        "rank_deficient": 0
+      },
+      "12": {
+        "power": 0.022,
+        "mean_estimate": 0.007,
+        "rank_deficient": 0
+      },
+      "16": {
+        "power": 0.022,
+        "mean_estimate": 0.001,
+        "rank_deficient": 0
+      },
+      "24": {
+        "power": 0.019,
+        "mean_estimate": -0.007,
+        "rank_deficient": 0
+      },
+      "32": {
+        "power": 0.012,
+        "mean_estimate": 0.003,
+        "rank_deficient": 0
+      },
+      "48": {
+        "power": 0.014,
+        "mean_estimate": -0.007,
+        "rank_deficient": 0
+      },
+      "64": {
+        "power": 0.016,
+        "mean_estimate": 0.0,
+        "rank_deficient": 0
+      },
+      "96": {
+        "power": 0.024,
+        "mean_estimate": -0.002,
+        "rank_deficient": 0
+      },
+      "128": {
+        "power": 0.014,
+        "mean_estimate": 0.004,
+        "rank_deficient": 0
+      }
+    },
+    "-0.3": {
+      "8": {
+        "power": 0.136,
+        "mean_estimate": -0.277,
+        "rank_deficient": 0
+      },
+      "12": {
+        "power": 0.116,
+        "mean_estimate": -0.294,
+        "rank_deficient": 0
+      },
+      "16": {
+        "power": 0.152,
+        "mean_estimate": -0.296,
+        "rank_deficient": 0
+      },
+      "24": {
+        "power": 0.187,
+        "mean_estimate": -0.299,
+        "rank_deficient": 0
+      },
+      "32": {
+        "power": 0.234,
+        "mean_estimate": -0.299,
+        "rank_deficient": 0
+      },
+      "48": {
+        "power": 0.287,
+        "mean_estimate": -0.294,
+        "rank_deficient": 0
+      },
+      "64": {
+        "power": 0.341,
+        "mean_estimate": -0.298,
+        "rank_deficient": 0
+      },
+      "96": {
+        "power": 0.447,
+        "mean_estimate": -0.301,
+        "rank_deficient": 0
+      },
+      "128": {
+        "power": 0.495,
+        "mean_estimate": -0.291,
+        "rank_deficient": 0
+      }
+    },
+    "-0.44": {
+      "8": {
+        "power": 0.259,
+        "mean_estimate": -0.433,
+        "rank_deficient": 0
+      },
+      "12": {
+        "power": 0.248,
+        "mean_estimate": -0.441,
+        "rank_deficient": 0
+      },
+      "16": {
+        "power": 0.304,
+        "mean_estimate": -0.453,
+        "rank_deficient": 0
+      },
+      "24": {
+        "power": 0.37,
+        "mean_estimate": -0.433,
+        "rank_deficient": 0
+      },
+      "32": {
+        "power": 0.447,
+        "mean_estimate": -0.441,
+        "rank_deficient": 0
+      },
+      "48": {
+        "power": 0.574,
+        "mean_estimate": -0.439,
+        "rank_deficient": 0
+      },
+      "64": {
+        "power": 0.639,
+        "mean_estimate": -0.436,
+        "rank_deficient": 0
+      },
+      "96": {
+        "power": 0.784,
+        "mean_estimate": -0.443,
+        "rank_deficient": 0
+      },
+      "128": {
+        "power": 0.842,
+        "mean_estimate": -0.437,
+        "rank_deficient": 0
+      }
+    },
+    "-0.6": {
+      "8": {
+        "power": 0.434,
+        "mean_estimate": -0.606,
+        "rank_deficient": 0
+      },
+      "12": {
+        "power": 0.426,
+        "mean_estimate": -0.598,
+        "rank_deficient": 0
+      },
+      "16": {
+        "power": 0.476,
+        "mean_estimate": -0.601,
+        "rank_deficient": 0
+      },
+      "24": {
+        "power": 0.622,
+        "mean_estimate": -0.597,
+        "rank_deficient": 0
+      },
+      "32": {
+        "power": 0.701,
+        "mean_estimate": -0.594,
+        "rank_deficient": 0
+      },
+      "48": {
+        "power": 0.831,
+        "mean_estimate": -0.598,
+        "rank_deficient": 0
+      },
+      "64": {
+        "power": 0.902,
+        "mean_estimate": -0.602,
+        "rank_deficient": 0
+      },
+      "96": {
+        "power": 0.966,
+        "mean_estimate": -0.598,
+        "rank_deficient": 0
+      },
+      "128": {
+        "power": 0.986,
+        "mean_estimate": -0.604,
+        "rank_deficient": 0
+      }
+    },
+    "-0.82": {
+      "8": {
+        "power": 0.65,
+        "mean_estimate": -0.828,
+        "rank_deficient": 0
+      },
+      "12": {
+        "power": 0.665,
+        "mean_estimate": -0.825,
+        "rank_deficient": 0
+      },
+      "16": {
+        "power": 0.717,
+        "mean_estimate": -0.813,
+        "rank_deficient": 0
+      },
+      "24": {
+        "power": 0.87,
+        "mean_estimate": -0.824,
+        "rank_deficient": 0
+      },
+      "32": {
+        "power": 0.932,
+        "mean_estimate": -0.821,
+        "rank_deficient": 0
+      },
+      "48": {
+        "power": 0.984,
+        "mean_estimate": -0.823,
+        "rank_deficient": 0
+      },
+      "64": {
+        "power": 0.994,
+        "mean_estimate": -0.82,
+        "rank_deficient": 0
+      },
+      "96": {
+        "power": 1.0,
+        "mean_estimate": -0.815,
+        "rank_deficient": 0
+      },
+      "128": {
+        "power": 1.0,
+        "mean_estimate": -0.817,
+        "rank_deficient": 0
+      }
+    }
+  },
+  "needed_n0": {
+    "-0.82": [
+      16,
+      24
+    ],
+    "-0.44": [
+      96,
+      128
+    ]
+  },
+  "accrual": {
+    "analysis": {
+      "months": 17,
+      "campaigns": 129,
+      "short_campaigns": 45,
+      "short_per_month": 2.647,
+      "short_share": 0.349
+    },
+    "holdout": {
+      "months": 13,
+      "campaigns": 58,
+      "short_campaigns": 2,
+      "short_per_month": 0.154,
+      "short_share": 0.034
+    }
+  },
+  "bootstrap_check": {
+    "n0=8, delta=0.0": {
+      "cluster_t": 0.022,
+      "bootstrap": 0.024
+    },
+    "n0=24, delta=0.0": {
+      "cluster_t": 0.024,
+      "bootstrap": 0.04
+    },
+    "n0=8, delta=-0.82": {
+      "cluster_t": 0.62,
+      "bootstrap": 0.63
+    },
+    "n0=24, delta=-0.82": {
+      "cluster_t": 0.862,
+      "bootstrap": 0.868
+    }
+  },
+  "bootstrap_check_note": "500 studies per condition, 1000 bootstrap draws each; same studies judged by both methods",
+  "months_to_accrue_at_holdout_rate": {
+    "-0.82": 156,
+    "-0.44": 831
+  },
+  "months_to_accrue_at_analysis_rate": {
+    "-0.82": 9,
+    "-0.44": 48
+  },
+  "deliberate_study_extra_loss_tablets": {
+    "-0.82": 490545,
+    "-0.44": 1403837
+  },
+  "short_campaign_mean_batches": 1.39,
+  "short_campaign_mean_batch_size": 1791562
+}
