@@ -238,49 +238,65 @@ def main() -> None:
     # figure: expected effect, its sensitivity, and the per-strength effects with the estimator's weights
     rows = [("주 추정 (전 함량, 분석 기간)", est, _ci(boot)), ("배치 82 제외", improve.h2_effect(f82), _ci(b82))]
     rows += [(f"{s}mg (추정식 가중치 {w_an[s]:.2f})", by_s[s], _ci(draws[:, i])) for i, s in enumerate(strengths)]
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    fig, ax = plt.subplots(figsize=(8.5, 3.8))
     for i, (_lab, v, ci) in enumerate(rows):
         col = plotting.TEXT if i < 2 else plotting.STRENGTH_COLOR[strengths[i - 2]]
-        ax.errorbar(v, i, xerr=[[v - ci[0]], [ci[1] - v]], fmt="o", color=col, markersize=7, elinewidth=2, capsize=0)
-        ax.text(ci[1] + 0.08, i, f"{v:+.2f}  ({ci[0]:+.2f} ~ {ci[1]:+.2f})", va="center", fontsize=8.5,
-                color=plotting.TEXT)
-    ax.axvline(0, color=plotting.NEUTRAL, linewidth=1)
+        ax.plot([ci[0], ci[1]], [i, i], color=col, linewidth=2.6, alpha=0.35 if i >= 2 else 0.5,
+                solid_capstyle="round")
+        ax.scatter([v], [i], s=70, color=col, edgecolor="white", linewidth=1.2, zorder=3)
+        ax.text(1.02, i, f"{v:+.2f}", va="center", fontsize=10, color=plotting.TEXT, weight="bold",
+                transform=ax.get_yaxis_transform())
+        ax.text(1.12, i, f"({ci[0]:+.2f} ~ {ci[1]:+.2f})", va="center", fontsize=8.5, color=plotting.TEXT_2,
+                transform=ax.get_yaxis_transform())
+    ax.axvline(0, color=plotting.AXIS, linewidth=1)
     ax.axhline(1.5, color=plotting.GRID, linewidth=1)
-    ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows], color=plotting.TEXT)
     ax.invert_yaxis()
-    ax.set_xlim(min(r[2][0] for r in rows) - 0.2, max(r[2][1] for r in rows) + 1.6)
-    ax.set_xlabel("캠페인 길이 ≥ 3 배치의 손실 차이 (%p, 95% 캠페인 부트스트랩)")
+    ax.set_xlim(min(r[2][0] for r in rows) - 0.2, max(r[2][1] for r in rows) + 0.3)
+    ax.text(1.02, -0.75, "효과", fontsize=8.5, color=plotting.TEXT_2, transform=ax.get_yaxis_transform())
+    ax.text(1.12, -0.75, "95% 구간", fontsize=8.5, color=plotting.TEXT_2, transform=ax.get_yaxis_transform())
+    ax.set_xlabel("캠페인 길이 ≥ 3 배치의 손실 차이 (%p, 0 = 차이 없음). 선은 95% 캠페인 부트스트랩 구간")
     ax.grid(axis="y", visible=False)
-    ax.set_title("주 규칙의 예상 효과 (H2')와 함량별 효과")
+    ax.grid(axis="x")
+    ax.spines["bottom"].set_visible(False)
+    plotting.headline(fig, f"3배치 이상 캠페인의 손실은 배치당 {abs(est):.2f}%p 낮다 (분석 기간)",
+                      "주 규칙의 예상 효과(H2')와 함량별 효과. 지킨 캠페인과 안 지킨 캠페인의 배치 비교라 공장 전체로 "
+                      "그대로 옮겨지는 값은 아니다")
+    plotting.source(fig)
     plotting.save(fig, config.FIGURES / "improve_expected_effect.png")
 
-    # figure: merge scenario, standardised loss before / after per gap (main and lower bound), goal line
-    fig, ax = plt.subplots(figsize=(7.5, 3.4))
-    labels = ["현재"] + [f"병합 (앞당김 ≤ {g}개월)" for g in GAPS]
+    # figure: merge scenario as a dot plot on a zoomed scale (values differ by tenths of a point)
+    fig, ax = plt.subplots(figsize=(8.5, 3.8))
+    labels = ["현재"] + [f"병합\n앞당김 ≤ {g}개월" for g in GAPS]
     main_v = [base_std] + [i3[str(g)]["main_total_first_effect"]["standardised_loss_after_pct"]  # type: ignore[index]
                            for g in GAPS]
     low_v = [i3[str(g)]["lower_bound_startup_only"]["standardised_loss_after_pct"] for g in GAPS]  # type: ignore[index]
     ci = [i3[str(g)]["main_total_first_effect"]["standardised_after_ci95"] for g in GAPS]  # type: ignore[index]
     x = np.arange(len(labels))
-    ax.bar(x[:1], main_v[:1], width=0.55, color=plotting.NEUTRAL)
-    ax.bar(x[1:], main_v[1:], width=0.55, color=plotting.SERIES[0], label="병합 후: 첫 배치 총손실 효과로 계산")
-    ax.errorbar(x[1:], main_v[1:], yerr=[[v - c[0] for v, c in zip(main_v[1:], ci, strict=True)],
-                                         [c[1] - v for v, c in zip(main_v[1:], ci, strict=True)]],
-                fmt="none", ecolor=plotting.TEXT, elinewidth=1.2)
-    ax.scatter(x[1:], low_v, marker="D", s=40, color=plotting.SERIES[1], zorder=3, edgecolor="white",
-               label="하한: 시동 폐기 몫만")
+    ax.axhline(goal, color=plotting.SERIES[7], linewidth=1.6)
+    ax.text(len(labels) - 0.5, goal, f" 목표 {goal:.2f}%", ha="left", va="center", fontsize=9.5,
+            color=plotting.SERIES[7], weight="bold", clip_on=False)
+    for xi, c in zip(x[1:], ci, strict=True):
+        ax.plot([xi, xi], c, color=plotting.SERIES[0], linewidth=2.6, alpha=0.35)
+    ax.scatter(x[1:], low_v, marker="D", s=46, color="white", edgecolor=plotting.SERIES[1], linewidth=1.6, zorder=3,
+               label="하한: 시동 폐기 몫만 줄 때")
+    ax.scatter(x[:1], main_v[:1], s=110, color=plotting.NEUTRAL, edgecolor="white", linewidth=1.5, zorder=4)
+    ax.scatter(x[1:], main_v[1:], s=110, color=plotting.SERIES[0], edgecolor="white", linewidth=1.5, zorder=4,
+               label="병합 후: 첫 배치 총손실 효과로 계산 (선: 95% 구간)")
     for xi, v in zip(x, main_v, strict=True):
-        ax.text(xi, v / 2, f"{v:.2f}%", ha="center", va="center", fontsize=8.5, color="white", fontweight="bold")
-    ax.axhline(goal, color=plotting.SERIES[7], linewidth=1.5, linestyle="--")
-    ax.set_xlim(-0.5, len(labels) - 0.5)
-    ax.text(len(labels) - 0.45, goal, f"목표\n{goal:.2f}%", ha="left", va="center", fontsize=8.5,
-            color=plotting.TEXT, clip_on=False)
+        ax.text(xi + 0.09, v, f"{v:.2f}%", va="center", fontsize=10, color=plotting.TEXT, weight="bold")
     ax.set_xticks(x, labels)
-    ax.set_ylim(0, base_std * 1.25)
+    ax.set_xlim(-0.5, len(labels) - 0.5)
+    lo = min(goal, min(c[0] for c in ci)) - 0.04
+    hi = max(base_std, max(low_v), max(c[1] for c in ci)) + 0.05
+    ax.set_ylim(lo, hi)
     ax.set_ylabel("함량 표준화 손실 %")
-    ax.grid(axis="x", visible=False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncols=2)
-    ax.set_title("같은 제품 캠페인을 합치면 목표에 얼마나 다가가나 (분석 기간 재현)")
+    ax.legend(loc="lower left", fontsize=8.5)
+    best = min(main_v[1:])
+    verdict = "목표에는 못 미친다" if best > goal else "목표에 닿는다"
+    plotting.headline(fig, f"같은 제품 캠페인을 합치면 {base_std:.2f}% → {best:.2f}%: {verdict}",
+                      "분석 기간 생산 계획을 병합 규칙으로 다시 짜서 재현했다. 세로축은 0에서 시작하지 않는다")
+    plotting.source(fig)
     plotting.save(fig, config.FIGURES / "improve_merge_scenario.png")
 
 

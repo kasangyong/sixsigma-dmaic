@@ -319,48 +319,67 @@ def _figures(f: pd.DataFrame, lim: Limits, L: dict[int, float], delay: pd.DataFr
     z = (control.residuals(g, "loss", lim[0].center) / lim[0].sigma[s]).to_numpy()
     fl = control.signals(g, lim[0], L, lim[1])
     x = np.arange(len(g))
-    fig, axes = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+    col = plotting.STRENGTH_COLOR[s]
+    red = plotting.SERIES[7]
+    fig, axes = plt.subplots(2, 1, figsize=(10, 5.6), sharex=True)
     ax = axes[0]
-    ax.plot(x, z, color=plotting.STRENGTH_COLOR[s], linewidth=1, marker="o", markersize=3)
-    for h in (control.K_SIGMA, -control.K_SIGMA):
-        ax.axhline(h, color=plotting.TEXT, linestyle="--", linewidth=1)
-    ax.axhline(0, color=plotting.NEUTRAL, linewidth=0.8)
-    ax.scatter(x[fl["A"]], z[fl["A"]], s=70, facecolor="none", edgecolor=plotting.TEXT, linewidth=1.5, zorder=3)
-    ax.set_ylabel("A: 표준화 잔차")
-    ax.set_title("20mg 관리도 (분석 기간, 한계는 분석 기간으로 고정)", loc="left")
+    ax.plot(x, z, color=col, linewidth=1.1, marker="o", markersize=3, markeredgewidth=0)
+    for h_ in (control.K_SIGMA, -control.K_SIGMA):
+        ax.axhline(h_, color=plotting.NEUTRAL, linestyle=(0, (4, 3)), linewidth=0.9)
+    ax.text(1.005, control.K_SIGMA, f"+{control.K_SIGMA:g}σ", transform=ax.get_yaxis_transform(), fontsize=8,
+            color=plotting.TEXT_2, va="center")
+    ax.axhline(0, color=plotting.AXIS, linewidth=0.8)
+    ax.scatter(x[fl["A"]], z[fl["A"]], s=60, color=red, edgecolor="white", linewidth=1.2, zorder=3)
+    ax.set_ylabel("표준화 잔차")
+    ax.text(0, 1.03, "A  배치 I 관리도", transform=ax.transAxes, fontsize=11, weight="bold", color=plotting.TEXT)
     ax = axes[1]
     e = control.ewma(z)
     h = control.ewma_limit(L[s])
-    ax.plot(x, e, color=plotting.STRENGTH_COLOR[s], linewidth=1.5)
+    ax.plot(x, e, color=col, linewidth=1.6)
     for v in (h, -h):
-        ax.axhline(v, color=plotting.TEXT, linestyle="--", linewidth=1)
-    ax.axhline(0, color=plotting.NEUTRAL, linewidth=0.8)
-    ax.scatter(x[fl["B"]], e[fl["B"]], s=20, color=plotting.TEXT, zorder=3)
-    ax.set_ylabel(f"B: EWMA (λ={control.LAMBDA}, L={L[s]:.2f})")
-    ax.set_xlabel("20mg 배치 순서")
-    for ax in axes:
-        ax.grid(axis="y", color="#e6e6e6")
-        ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(config.FIGURES / "control_chart_20mg.png", dpi=150)
-    plt.close(fig)
+        ax.axhline(v, color=plotting.NEUTRAL, linestyle=(0, (4, 3)), linewidth=0.9)
+    ax.text(1.005, h, f"한계 {h:.2f}", transform=ax.get_yaxis_transform(), fontsize=8, color=plotting.TEXT_2,
+            va="center")
+    ax.axhline(0, color=plotting.AXIS, linewidth=0.8)
+    ax.scatter(x[fl["B"]], e[fl["B"]], s=30, color=red, edgecolor="white", linewidth=0.8, zorder=3)
+    ax.set_ylabel("EWMA")
+    ax.text(0, 1.03, f"B  EWMA (λ = {control.LAMBDA}, L = {L[s]:.2f})", transform=ax.transAxes, fontsize=11,
+            weight="bold", color=plotting.TEXT)
+    ax.set_xlabel("20mg 배치 순서 (분석 기간, 시간순)")
+    plotting.headline(fig, f"20mg 분석 기간: 배치 관리도 신호 {int(fl['A'].sum())}개, EWMA 신호 {int(fl['B'].sum())}개",
+                      "한계는 분석 기간으로 고정했다. 빨간 점이 신호다")
+    plotting.source(fig)
+    fig.subplots_adjust(hspace=0.3)
+    plotting.save(fig, config.FIGURES / "control_chart_20mg.png")
 
-    fig, ax = plt.subplots(figsize=(8, 4.5))
+    fig, ax = plt.subplots(figsize=(8.5, 4.2))
     names = {"A": "A 배치 I 관리도", "B": "B EWMA", "C": "C 캠페인 관리도", "any_ABC": "A·B·C 중 하나"}
+    end = {}
     for i, ch in enumerate(("A", "B", "C", "any_ABC")):
-        d = delay[(delay["target"] == "loss") & (delay["chart"] == ch)]
-        col = plotting.TEXT if ch == "any_ABC" else plotting.SERIES[i]
-        ax.plot(d["shift_sd"], d["p_within_10"], marker="o", color=col, linewidth=2, label=names[ch])
+        d = delay[(delay["target"] == "loss") & (delay["chart"] == ch)].sort_values("shift_sd")
+        c_ = plotting.TEXT if ch == "any_ABC" else plotting.SERIES[i]
+        ax.plot(d["shift_sd"], d["p_within_10"], marker="o", color=c_, linewidth=2.6 if ch == "any_ABC" else 1.6,
+                markersize=5, markeredgecolor="white", markeredgewidth=0.8)
+        end[ch] = (float(d["shift_sd"].iloc[-1]), float(d["p_within_10"].iloc[-1]), c_)
+    ys = sorted(end, key=lambda k: end[k][1])
+    placed: list[float] = []
+    for ch in ys:
+        xe, ye, c_ = end[ch]
+        y_txt = max(ye, placed[-1] + 0.07) if placed else ye
+        placed.append(y_txt)
+        ax.text(xe + 0.08, y_txt, names[ch], color=c_, fontsize=9, va="center",
+                weight="bold" if ch == "any_ABC" else "normal")
+    any_ = delay[(delay["target"] == "loss") & (delay["chart"] == "any_ABC")].set_index("shift_sd")["p_within_10"]
     ax.set_xlabel("지속 이동 크기 (로그 손실 잔차 SD 단위, 0 = 이동 없음)")
     ax.set_ylabel("10배치 안에 신호가 날 확률")
-    ax.set_ylim(0, 1.02)
-    ax.set_title("관리도가 손실 수준 이동을 얼마나 빨리 잡나 (캠페인 재표집 시뮬레이션)", loc="left")
-    ax.grid(color="#e6e6e6")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, loc="lower right")
-    fig.tight_layout()
-    fig.savefig(config.FIGURES / "control_shift_detection.png", dpi=150)
-    plt.close(fig)
+    ax.set_ylim(0, 1.04)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.set_xlim(-0.1, float(any_.index.max()) + 0.9)
+    plotting.headline(fig, f"손실이 1.5σ 옮겨 가면 10배치 안에 {any_.get(1.5, float('nan')):.0%} 확률로 잡는다",
+                      "캠페인 재표집 시뮬레이션. 이동이 없을 때(0σ) 신호가 날 확률은 "
+                      f"{any_.get(0.0, float('nan')):.0%}다")
+    plotting.source(fig)
+    plotting.save(fig, config.FIGURES / "control_shift_detection.png")
 
 
 if __name__ == "__main__":

@@ -76,75 +76,83 @@ def main() -> None:
     }
     (OUT / "copq.json").write_text(json.dumps(copq, indent=2), encoding="utf-8")
 
-    # --- figure 1: Pareto of loss components (horizontal bars, share labels) ---
-    fig, ax = plt.subplots(figsize=(7.5, 3.0))
+    # --- figure 1: Pareto of loss components (top two highlighted, values on bars) ---
+    fig, ax = plt.subplots(figsize=(8, 3.0))
     y = np.arange(len(par))[::-1]
-    ax.barh(y, par["lost_tablets"] / 1e6, color=plotting.SERIES[0], height=0.55)
+    top2 = float(par["share"].iloc[:2].sum())
+    colors = [plotting.SERIES[0] if i < 2 else plotting.LIGHT for i in range(len(par))]
+    ax.barh(y, par["lost_tablets"] / 1e6, color=colors, height=0.62)
     for yi, (_, row) in zip(y, par.iterrows(), strict=True):
-        ax.text(
-            row["lost_tablets"] / 1e6,
-            yi,
-            f"  {row['lost_tablets'] / 1e6:.2f}백만 정 · {row['share']:.0%} (누적 {row['cum_share']:.0%})",
-            va="center",
-            color=plotting.TEXT,
-            fontsize=9,
-        )
-    ax.set_yticks(y, par["label"])
-    ax.set_xlabel("손실 정제 수 (백만 정)")
-    ax.set_xlim(0, par["lost_tablets"].max() / 1e6 * 1.75)
-    ax.grid(axis="y", visible=False)
-    ax.set_title(f"수율 손실 구성 (분석 기간 {len(comp)}배치)")
+        ax.text(row["lost_tablets"] / 1e6 + 0.08, yi, f"{row['lost_tablets'] / 1e6:.2f}백만 정", va="center",
+                color=plotting.TEXT, fontsize=10, weight="bold")
+        ax.text(row["lost_tablets"] / 1e6 + 0.08, yi - 0.3, f"{row['share']:.0%} · 누적 {row['cum_share']:.0%}",
+                va="center", color=plotting.TEXT_2, fontsize=8.5)
+    ax.set_yticks(y, par["label"], fontsize=10, color=plotting.TEXT)
+    ax.set_xlim(0, par["lost_tablets"].max() / 1e6 * 1.35)
+    ax.set_xticks([])
+    ax.grid(False)
+    ax.spines["bottom"].set_visible(False)
+    plotting.headline(fig, f"두 가지가 손실의 {top2:.0%}를 차지한다: {par['label'].iloc[0]}와 {par['label'].iloc[1]}",
+                      f"분석 기간 {len(comp)}배치에서 잃은 정제 {lost_total / 1e6:.2f}백만 정을 손실 종류로 나눴다")
+    plotting.source(fig)
     plotting.save(fig, config.FIGURES / "define_pareto.png")
 
-    # --- figure 2: components by strength (grouped bars) ---
-    fig, ax = plt.subplots(figsize=(8, 3.6))
+    # --- figure 2: components by strength (one small panel per strength, same scale) ---
     strengths = list(by_strength["strength_mg"])
-    x = np.arange(len(strengths))
-    width = 0.2
-    for i, c in enumerate(losses.COMPONENTS):
-        vals = by_strength[f"mean_{c}"]
-        ax.bar(x + (i - 1.5) * width, vals, width=width * 0.9, color=plotting.SERIES[i],
-               label=losses.COMPONENT_LABELS[c])
-    ax.axhline(0, color=plotting.NEUTRAL, linewidth=0.8)
-    ax.set_xticks(x, [f"{s}mg\n(n={int(n)})" for s, n in zip(strengths, by_strength["batches"], strict=True)])
-    ax.set_ylabel("배치 크기 대비 %")
-    ax.grid(axis="x", visible=False)
-    ax.legend(ncols=4, loc="upper center", bbox_to_anchor=(0.5, -0.22))
-    ax.set_title("함량별 손실 구성 (배치 평균)")
+    fig, axes = plt.subplots(1, len(strengths), figsize=(10, 3.2), sharey=True)
+    top_by_s = {}
+    for ax, (_, row) in zip(axes, by_strength.iterrows(), strict=True):
+        s = int(row["strength_mg"])
+        vals = [row[f"mean_{c}"] for c in losses.COMPONENTS]
+        top_by_s[s] = losses.COMPONENT_LABELS[losses.COMPONENTS[int(np.argmax(vals))]]
+        yy = np.arange(len(vals))[::-1]
+        ax.barh(yy, vals, color=[plotting.SERIES[i] for i in range(len(vals))], height=0.62)
+        for yi, v in zip(yy, vals, strict=True):
+            ax.text(max(v, 0) + 0.03, yi, f"{v:.2f}", va="center", fontsize=9, color=plotting.TEXT)
+        ax.axvline(0, color=plotting.AXIS, linewidth=0.8)
+        ax.set_title(f"{s}mg", color=plotting.STRENGTH_COLOR[s], fontsize=12, pad=20)
+        ax.text(0, 1.0, f"{int(row['batches'])}배치 · 평균 손실 {row['mean_loss']:.2f}%", transform=ax.transAxes,
+                fontsize=8.5, color=plotting.TEXT_2, va="bottom")
+        ax.set_xticks([])
+        ax.grid(False)
+        ax.spines["bottom"].set_visible(False)
+        ax.set_xlim(min(0, min(vals)) - 0.05, max(by_strength[[f"mean_{c}" for c in losses.COMPONENTS]].max()) * 1.3)
+    axes[0].set_yticks(np.arange(len(losses.COMPONENTS))[::-1], [losses.COMPONENT_LABELS[c] for c in losses.COMPONENTS],
+                       fontsize=9.5, color=plotting.TEXT)
+    big_other = [s for s, lab_ in top_by_s.items() if lab_ == losses.COMPONENT_LABELS["other_tableting"]]
+    big_start = [s for s, lab_ in top_by_s.items() if lab_ == losses.COMPONENT_LABELS["startup"]]
+    head = "가장 큰 손실 종류가 함량마다 다르다"
+    if big_other and big_start:
+        head = (f"{'·'.join(f'{s}mg' for s in big_other)}는 미계측 손실이, "
+                f"{'·'.join(f'{s}mg' for s in big_start)}는 시동 폐기가 가장 크다")
+    plotting.headline(fig, head, "배치 크기 대비 %, 배치 평균 (분석 기간). 네 함량의 가로축 척도가 같다")
+    plotting.source(fig, "타정 후 손실은 순값이라 음수가 될 수 있다")
+    fig.subplots_adjust(wspace=0.12)
     plotting.save(fig, config.FIGURES / "define_components_by_strength.png")
 
-    # --- figure 3: monthly mean loss by strength ---
-    fig, ax = plt.subplots(figsize=(8, 3.4))
+    # --- figure 3: monthly mean loss, one panel per strength ---
     comp["month"] = pd.to_datetime(comp["start_ym"].astype(str), format="%Y%m")
     all_months = pd.date_range(comp["month"].min(), comp["month"].max(), freq="MS")
-    for s in config.STRENGTHS_MG:
+    fig, axes = plt.subplots(len(config.STRENGTHS_MG), 1, figsize=(9, 6.4), sharex=True, sharey=True)
+    overall = comp.groupby("month")["loss"].mean().reindex(all_months)
+    for ax, s in zip(axes, config.STRENGTHS_MG, strict=True):
         grp = comp[comp["strength_mg"] == s].groupby("month")["loss"]
         g = grp.mean().reindex(all_months)  # months without production stay NaN -> line breaks
         n = grp.size().reindex(all_months)
         color = plotting.STRENGTH_COLOR[s]
-        ax.plot(g.index, g.values, color=color, linewidth=1.6)
-        ax.scatter(g.index, g.values, s=(n.fillna(0) * 6).clip(lower=8), color=color,
-                   edgecolor="white", linewidth=0.8, zorder=3)
-    # legends: strength (colour) and batch count (marker size); empty months break the line
-    from matplotlib.lines import Line2D
-
-    strength_handles = [
-        Line2D([0], [0], color=plotting.STRENGTH_COLOR[s], linewidth=2, marker="o", markersize=5,
-               label=f"{s}mg")
-        for s in config.STRENGTHS_MG
-    ]
-    size_handles = [
-        ax.scatter([], [], s=max(n * 6, 8), color=plotting.NEUTRAL, edgecolor="white", label=f"{n}배치")
-        for n in (1, 5, 15)
-    ]
-    leg1 = ax.legend(handles=strength_handles, loc="upper left", bbox_to_anchor=(1.01, 1.0), title="함량")
-    ax.add_artist(leg1)
-    ax.legend(handles=size_handles, loc="upper left", bbox_to_anchor=(1.01, 0.48), title="점 크기",
-              labelspacing=1.2)
-    ax.text(0.0, -0.16, "생산이 없는 달은 선을 끊었다", transform=ax.transAxes, color=plotting.TEXT_2,
-            fontsize=8)
-    ax.set_ylabel("수율 손실 % (월 평균)")
-    ax.set_title("월별 평균 수율 손실 (분석 기간)")
+        ax.plot(overall.index, overall.values, color=plotting.LIGHT, linewidth=1.2, zorder=1)
+        ax.plot(g.index, g.values, color=color, linewidth=1.8, zorder=2)
+        ax.scatter(g.index, g.values, s=(n.fillna(0) * 5).clip(lower=10), color=color, edgecolor="white",
+                   linewidth=0.8, zorder=3)
+        ax.text(1.01, 0.5, f"{s}mg", transform=ax.transAxes, color=color, fontsize=11, weight="bold", va="center")
+        ax.text(1.01, 0.22, f"{int(n.sum())}배치", transform=ax.transAxes, color=plotting.TEXT_2, fontsize=8.5,
+                va="center")
+        ax.set_ylabel("손실 %")
+    plotting.headline(fig, "함량별 월 평균 손실",
+                      f"분석 기간 {n_months}개월. 회색 선은 네 함량을 합친 월 평균, 점 크기는 그 달 배치 수. "
+                      "생산이 없는 달은 선을 끊었다")
+    plotting.source(fig)
+    fig.subplots_adjust(hspace=0.18)
     plotting.save(fig, config.FIGURES / "define_monthly_loss.png")
 
     w = comp["size"] / 100.0

@@ -94,7 +94,7 @@ def main() -> None:
     pos_tab["n"] = f.groupby("pos_c").size()
     pos_tab.to_csv(OUT / "loss_by_campaign_position.csv")
 
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
     comps = ["startup", "run_waste", "other_tableting", "post_tableting"]
     labels = {"startup": "시동 폐기", "run_waste": "생산 중 폐기", "other_tableting": "미계측 손실(잔차)",
               "post_tableting": "타정 후(순값)"}
@@ -104,19 +104,22 @@ def main() -> None:
     for i, c in enumerate(comps):
         vals = pos_tab[c].to_numpy()
         base = np.where(vals >= 0, bottom_pos, bottom_neg)
-        ax.bar(x, vals, bottom=base, color=plotting.SERIES[i], width=0.6, label=labels[c],
-               edgecolor="white", linewidth=1)
+        ax.bar(x, vals, bottom=base, color=plotting.SERIES[i], width=0.62, label=labels[c],
+               edgecolor="white", linewidth=1.2)
         bottom_pos += np.where(vals >= 0, vals, 0)
         bottom_neg += np.where(vals < 0, vals, 0)
-    for xi, tot, n in zip(x, pos_tab["loss"], pos_tab["n"], strict=True):
-        ax.text(xi, tot + 0.05, f"{tot:.2f}%\n(n={n})", ha="center", va="bottom", fontsize=8, color=plotting.TEXT)
-    ax.set_xticks(x, ["1 (첫 배치)", "2", "3", "4", "5", "6+"])
+    for xi, tot in zip(x, pos_tab["loss"], strict=True):
+        ax.text(xi, tot + 0.06, f"{tot:.2f}%", ha="center", va="bottom", fontsize=10, color=plotting.TEXT,
+                weight="bold")
+    ax.set_xticks(x, [f"{lab_}\n{n}배치" for lab_, n in zip(["1 (첫 배치)", "2", "3", "4", "5", "6+"], pos_tab["n"],
+                                                             strict=True)])
     ax.set_xlabel("캠페인 안 배치 순서")
     ax.set_ylabel("배치 평균 손실 %")
-    ax.set_ylim(min(0, bottom_neg.min()) - 0.1, pos_tab["loss"].max() * 1.35)
-    ax.grid(axis="x", visible=False)
-    ax.legend(ncols=4, loc="upper center", bbox_to_anchor=(0.5, -0.2))
-    ax.set_title("캠페인 첫 배치의 손실이 가장 크다 (분석 기간, 비보정 평균)")
+    ax.set_ylim(min(0, bottom_neg.min()) - 0.05, pos_tab["loss"].max() * 1.2)
+    ax.legend(ncols=1, loc="upper right", fontsize=8.5)
+    plotting.headline(fig, "캠페인 첫 배치의 손실이 가장 크다",
+                      "캠페인 안 순서별 배치 평균 손실과 그 구성, 분석 기간, 보정하지 않은 평균")
+    plotting.source(fig)
     plotting.save(fig, config.FIGURES / "analyze_campaign_position.png")
 
     # ---------------- A2 campaign length ----------------
@@ -154,22 +157,25 @@ def main() -> None:
     res["A2_campaign_length_by_strength"] = camp.groupby("strength_mg")["n"].median().to_dict()
     camp.to_csv(OUT / "campaigns.csv", index=False)
 
-    fig, ax = plt.subplots(figsize=(7, 3.6))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
     for s in config.STRENGTHS_MG:
         cs = camp[camp["strength_mg"] == s]
-        ax.scatter(cs["n"], cs["mean_loss"], s=18 + 2 * cs["n"], color=plotting.STRENGTH_COLOR[s], alpha=0.7,
-                   edgecolor="white", linewidth=0.6, label=f"{s}mg")
+        ax.scatter(cs["n"], cs["mean_loss"], s=22 + 2 * cs["n"], color=plotting.STRENGTH_COLOR[s], alpha=0.75,
+                   edgecolor="white", linewidth=0.8, label=f"{s}mg")
     grid = np.linspace(1, camp["n"].max(), 100)
     ref = camp.assign(inv_n=0).iloc[[0]]
     base_mean = float(np.average(md.fittedvalues - md.params["inv_n"] * camp["inv_n"], weights=camp["n"]))
-    ax.plot(grid, base_mean + md.params["inv_n"] / grid, color=plotting.TEXT, linewidth=1.5)
-    ax.text(5, 7.0, f"선: 희석 모형 (평균 + {md.params['inv_n']:.2f}%p / 캠페인 길이)", ha="left", fontsize=8,
-            color=plotting.TEXT)
+    ax.plot(grid, base_mean + md.params["inv_n"] / grid, color=plotting.TEXT, linewidth=1.6)
+    ax.annotate(f"희석 모형: 기준 + {md.params['inv_n']:.2f}%p ÷ 캠페인 길이",
+                (grid[12], base_mean + md.params["inv_n"] / grid[12]), xytext=(40, 40), textcoords="offset points",
+                fontsize=9, color=plotting.TEXT, arrowprops={"arrowstyle": "-", "color": plotting.TEXT_2, "lw": 0.8})
     del ref
     ax.set_xlabel("캠페인 길이 (배치 수)")
     ax.set_ylabel("캠페인 평균 손실 %")
-    ax.legend(title="함량", loc="upper right")
-    ax.set_title("캠페인이 길수록 배치당 손실이 작다")
+    ax.legend(loc="upper right", ncols=4, handletextpad=0.2, columnspacing=1.0)
+    plotting.headline(fig, "캠페인이 길수록 배치당 손실이 작다",
+                      f"캠페인 {len(camp)}개, 점 하나가 한 캠페인(크기는 배치 수). 분석 기간")
+    plotting.source(fig)
     plotting.save(fig, config.FIGURES / "analyze_campaign_length.png")
 
     # ---------------- A3 controllable-X screen ----------------
@@ -301,24 +307,26 @@ def main() -> None:
         median="median", q1=lambda v: v.quantile(0.25), q3=lambda v: v.quantile(0.75), n="size").reset_index()
     lb.to_csv(OUT / "loss_by_campaign_length_and_first.csv", index=False)
 
-    fig, ax = plt.subplots(figsize=(7, 3.6))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
     cats = ["1", "2", "3-4", "5-8", "9+"]
     for i, (fv, lab) in enumerate([(1, "첫 배치"), (0, "나머지 배치")]):
         d = lb[lb["first"] == fv].set_index("len_b").reindex(cats)
         xs = np.arange(len(cats)) + (-0.12 if fv == 1 else 0.12)
         ok = d["median"].notna().to_numpy()
         ax.errorbar(xs[ok], d["median"][ok], yerr=[(d["median"] - d["q1"])[ok], (d["q3"] - d["median"])[ok]],
-                    fmt="o", color=plotting.SERIES[i], markersize=7, capsize=0, elinewidth=2, label=lab)
+                    fmt="o", color=plotting.SERIES[i], markersize=8, capsize=0, elinewidth=2.4, label=lab,
+                    markeredgecolor="white", markeredgewidth=1)
         for xv, yv, nv in zip(xs[ok], d["q3"][ok], d["n"][ok], strict=True):
             ax.text(xv, yv + 0.08, f"n={int(nv)}", ha="center", fontsize=7.5, color=plotting.TEXT_2)
     ax.set_xticks(np.arange(len(cats)), cats)
     ax.set_xlabel("캠페인 길이 (배치 수, 실현값)")
     ax.set_ylabel("배치 손실 % (중앙값, 사분위 범위)")
-    ax.set_ylim(0, None)
-    ax.grid(axis="x", visible=False)
     ax.set_ylim(0, 6)
-    ax.legend(loc="upper left", ncols=2)
-    ax.set_title("배치 손실은 캠페인 길이와 무관하다 (길이 효과는 희석)")
+    ax.legend(loc="upper right", ncols=2)
+    plotting.headline(fig, "배치 손실은 캠페인 길이와 무관하다: 길이 효과는 첫 배치의 희석이다",
+                      "첫 배치와 나머지 배치를 나눠 본 배치 손실(점: 중앙값, 막대: 사분위 범위), 분석 기간")
+    plotting.source(fig, "캠페인 길이는 실현값이다. "
+                         "손실이 커서 캠페인이 일찍 끝났는지(역인과)는 Analyze A11에서 따로 검정했다")
     plotting.save(fig, config.FIGURES / "analyze_reverse_causation.png")
 
     # ---------------- A12 in-process variables (association with loss / run waste) ----------------

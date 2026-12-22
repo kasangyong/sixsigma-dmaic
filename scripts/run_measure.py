@@ -18,6 +18,24 @@ OUT = config.REPORTS / "measure"
 LOG_FLOOR = 0.05  # % loss floor before the log transform (2 batches have loss <= 0)
 
 
+def _chart_panel(ax: plt.Axes, x: np.ndarray, y: np.ndarray, lim: spc.IMRLimits, color: str, out: np.ndarray,
+                 label: str, sub: str, marker_size: float = 2.5) -> None:
+    """One log-scale I chart panel: series, centre and limits labelled at the right, out-of-limit points marked."""
+    ax.plot(x, y, color=color, linewidth=1.1, marker="o", markersize=marker_size, markeredgewidth=0)
+    for v, name, lw in ((lim.center, "중심", 1.0), (lim.ucl, "UCL", 0.9), (lim.lcl, "LCL", 0.9)):
+        ax.axhline(np.exp(v), color=plotting.NEUTRAL, linewidth=lw, linestyle="-" if name == "중심" else (0, (4, 3)))
+        ax.text(1.005, np.exp(v), f"{name} {np.exp(v):.2g}", transform=ax.get_yaxis_transform(), fontsize=7.5,
+                color=plotting.TEXT_2, va="center")
+    ax.scatter(x[out], y[out], s=46, color=plotting.SERIES[7], edgecolor="white", linewidth=1.2, zorder=4)
+    ax.set_yscale("log")
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlim(-1, len(x))
+    ax.text(0, 1.02, label, transform=ax.transAxes, fontsize=11, weight="bold", color=color, va="bottom")
+    ax.text(0.085 if len(label) < 5 else 0.1, 1.02, sub, transform=ax.transAxes, fontsize=8.5,
+            color=plotting.TEXT_2, va="bottom")
+
+
 def load() -> pd.DataFrame:
     lab = io.laboratory("analysis")
     proc = io.process_summary("analysis")
@@ -94,16 +112,22 @@ def main() -> None:
         "startup_waste_step": "1 tablet",
     }
 
-    fig, ax = plt.subplots(figsize=(7, 3.4))
+    fig, ax = plt.subplots(figsize=(8, 3.6))
     mean_pair = (cnt["tbl_yield"] + cnt["counter_yield"]) / 2
     ok = d.abs() <= 5
-    ax.scatter(mean_pair[ok], d[ok], s=14, color=plotting.SERIES[0], alpha=0.6, edgecolor="white", linewidth=0.4)
-    ax.axhline(0, color=plotting.NEUTRAL, linewidth=0.8)
-    ax.axhline(d.median(), color=plotting.SERIES[1], linewidth=1.5, linestyle="--")
-    ax.text(mean_pair[ok].min(), d.median() + 0.15, f"중앙값 {d.median():+.2f}%p", color=plotting.TEXT, fontsize=9)
+    ax.axhspan(-1, 1, color=plotting.SERIES[0], alpha=0.06, lw=0)
+    ax.scatter(mean_pair[ok], d[ok], s=16, color=plotting.SERIES[0], alpha=0.55, linewidth=0)
+    ax.axhline(0, color=plotting.AXIS, linewidth=0.8)
+    ax.axhline(d.median(), color=plotting.SERIES[1], linewidth=1.6)
+    ax.text(1.005, d.median(), f"중앙값 {d.median():+.2f}%p", transform=ax.get_yaxis_transform(),
+            color=plotting.SERIES[1], fontsize=9, va="center", weight="bold")
+    ax.text(1.005, 1, "±1%p", transform=ax.get_yaxis_transform(), color=plotting.TEXT_2, fontsize=8, va="center")
     ax.set_xlabel("두 수율의 평균 (%)")
-    ax.set_ylabel("기록 수율 - 계수기 수율 (%p)")
-    ax.set_title(f"타정 수율 기록과 계수기의 일치 (|차이| ≤ 5%p인 {ok.sum()}배치, 나머지 {(~ok).sum()}배치는 표에)")
+    ax.set_ylabel("기록 수율 − 계수기 수율 (%p)".replace("−", "-"))
+    plotting.headline(fig, f"배치의 {(d.abs() <= 1).mean():.0%}는 기록 수율과 계수기 수율이 1%p 안에서 맞는다",
+                      f"분석 기간, |차이| ≤ 5%p인 {ok.sum()}배치. "
+                      f"더 크게 어긋난 {(~ok).sum()}배치는 Measure 문서 표에 있다")
+    plotting.source(fig)
     plotting.save(fig, config.FIGURES / "measure_yield_agreement.png")
 
     # ---------------- C. baseline and stability ----------------
@@ -132,7 +156,7 @@ def main() -> None:
 
     f["log_loss"] = np.log(f["loss"].clip(lower=LOG_FLOOR))
     signals = []
-    fig, axes = plt.subplots(4, 1, figsize=(9, 9), sharex=False)
+    fig, axes = plt.subplots(4, 1, figsize=(9, 8.6), sharex=False)
     for ax, s in zip(axes, config.STRENGTHS_MG, strict=True):
         g = f[f["strength_mg"] == s].sort_values("batch")
         lim = spc.imr_limits(g["log_loss"])
@@ -148,19 +172,10 @@ def main() -> None:
             )
         x = np.arange(len(g))
         shown = np.exp(g["log_loss"]).to_numpy()  # loss <= 0 is drawn at the log floor
-        ax.plot(x, shown, color=plotting.STRENGTH_COLOR[s], linewidth=1, marker="o", markersize=2.5)
-        for v, style in ((lim.center, "-"), (lim.ucl, "--"), (lim.lcl, "--")):
-            ax.axhline(np.exp(v), color=plotting.NEUTRAL, linewidth=1, linestyle=style)
         r1 = flagged["rule1"].to_numpy()
-        ax.scatter(x[r1], shown[r1], s=40, facecolor="none", edgecolor=plotting.TEXT, linewidth=1.2,
-                   zorder=4)
-        ax.set_yscale("log")
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-        ax.yaxis.set_minor_formatter(NullFormatter())
-        ax.set_ylabel("손실 % (로그)")
-        ax.set_title(f"{s}mg · {len(g)}배치 · 관리 한계 밖 {int(r1.sum())}개 (빈 원) · 손실 ≤ 0은 {LOG_FLOOR}%에 표시",
-                     fontsize=10)
-        ax.grid(axis="x", visible=False)
+        _chart_panel(ax, x, shown, lim, plotting.STRENGTH_COLOR[s], r1, f"{s}mg",
+                     f"{len(g)}배치 · 한계 밖 {int(r1.sum())}개")
+        ax.set_ylabel("손실 %")
         result.setdefault("imr_log_loss", {})[str(s)] = {  # type: ignore[union-attr]
             "center_pct": float(np.exp(lim.center)),
             "ucl_pct": float(np.exp(lim.ucl)),
@@ -170,9 +185,11 @@ def main() -> None:
             "rule3": int(we["rule3"].sum()),
         }
     axes[-1].set_xlabel("배치 순서 (함량 안에서, 시간순)")
-    fig.suptitle("배치 수율 손실 I 관리도 (로그 척도, 분석 기간)", x=0.01, ha="left", fontsize=12,
-                 fontweight="bold")
-    fig.tight_layout()
+    n_out = sum(v["rule1"] for v in result["imr_log_loss"].values())  # type: ignore[union-attr]
+    plotting.headline(fig, f"배치 손실은 대체로 관리 한계 안에 있다: 한계 밖 {n_out}배치",
+                      "배치 수율 손실 I 관리도, 로그 척도, 분석 기간. 빨간 점이 한계 밖이다")
+    plotting.source(fig, f"손실이 0 이하인 배치는 {LOG_FLOOR}%에 그렸다")
+    fig.subplots_adjust(hspace=0.55)
     plotting.save(fig, config.FIGURES / "measure_imr_loss.png")
     pd.DataFrame(signals).to_csv(OUT / "control_chart_signals.csv", index=False)
 
@@ -214,25 +231,20 @@ def main() -> None:
         lim = spc.imr_limits(g["log_loss"])
         we = spc.western_electric(g["log_loss"], lim)
         x = np.arange(len(g))
-        ax.plot(x, np.exp(g["log_loss"]), color=plotting.STRENGTH_COLOR[s_mg], linewidth=1.2, marker="o",
-                markersize=3.5)
-        for v, style in ((lim.center, "-"), (lim.ucl, "--"), (lim.lcl, "--")):
-            ax.axhline(np.exp(v), color=plotting.NEUTRAL, linewidth=1, linestyle=style)
         r1 = we["rule1"].to_numpy()
-        ax.scatter(x[r1], np.exp(g["log_loss"]).to_numpy()[r1], s=40, facecolor="none", edgecolor=plotting.TEXT,
-                   linewidth=1.2, zorder=4)
-        ax.set_yscale("log")
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-        ax.yaxis.set_minor_formatter(NullFormatter())
-        ax.set_ylabel("손실 % (로그)")
-        ax.grid(axis="x", visible=False)
-        ax.set_title(f"{s_mg}mg · 캠페인 {len(g)}개 · 한계 밖 {int(r1.sum())} · 한쪽 9연속 {int(we['rule2'].sum())}",
-                     fontsize=10)
+        _chart_panel(ax, x, np.exp(g["log_loss"]).to_numpy(), lim, plotting.STRENGTH_COLOR[s_mg], r1, f"{s_mg}mg",
+                     f"캠페인 {len(g)}개 · 한계 밖 {int(r1.sum())} · 한쪽 9연속 {int(we['rule2'].sum())}",
+                     marker_size=3.5)
+        ax.set_ylabel("손실 %")
         camp_res[str(s_mg)] = {"campaigns": len(g), "rule1": int(we["rule1"].sum()), "rule2": int(we["rule2"].sum()),
                                "rule3": int(we["rule3"].sum())}
     axes[-1].set_xlabel("캠페인 순서 (함량 안에서, 시간순)")
-    fig.suptitle("캠페인 평균 손실 I 관리도 (기하평균, 로그 척도)", x=0.01, ha="left", fontsize=12, fontweight="bold")
-    fig.tight_layout()
+    n_r1 = sum(v["rule1"] for v in camp_res.values())
+    n_r2 = sum(v["rule2"] for v in camp_res.values())
+    plotting.headline(fig, f"캠페인 단위로 보면 한계 밖 {n_r1}개, 한쪽 9연속 신호 {n_r2}개",
+                      "캠페인 평균 손실(기하평균) I 관리도, 로그 척도, 분석 기간")
+    plotting.source(fig)
+    fig.subplots_adjust(hspace=0.55)
     plotting.save(fig, config.FIGURES / "measure_campaign_chart.png")
     result["campaign_chart"] = camp_res
 

@@ -143,23 +143,21 @@ def main() -> None:
     print(json.dumps(res, indent=2, ensure_ascii=False, default=str))
 
     # figure: recorded minus counter yield, with batch 82 as recorded and as corrected
-    fig, ax = plt.subplots(figsize=(7, 3.4))
+    fig, ax = plt.subplots(figsize=(8.5, 3.6))
     shown = diff[(diff > -10) & (diff < 4)]
-    ax.hist(shown, bins=np.arange(-10, 4.01, 0.25), color=plotting.NEUTRAL, edgecolor="white", linewidth=0.8)
+    ax.hist(shown, bins=np.arange(-10, 4.01, 0.25), color=plotting.LIGHT, edgecolor="white", linewidth=0.8)
     top = ax.get_ylim()[1]
-    for x, lab_txt, col, ha in [(d82, f"배치 82 기록값\n{d82:+.2f}%p", plotting.SERIES[7], "left"),
-                                (d_corr, f"98.431로 고치면\n{d_corr:+.2f}%p", plotting.SERIES[0], "right")]:
+    for x, lab_txt, col, ha in [(d82, f"배치 82 기록값  {d82:+.2f}%p", plotting.SERIES[7], "left"),
+                                (d_corr, f"98.431로 고치면  {d_corr:+.2f}%p", plotting.SERIES[0], "right")]:
         ax.axvline(x, color=col, linewidth=2)
-        ax.text(x + (0.15 if ha == "left" else -0.15), top * 0.97, lab_txt, color=plotting.TEXT, fontsize=8.5,
-                va="top", ha=ha)
-    ax.set_xlabel("기록 타정 수율 - 계수기 수율 (%p)")
+        ax.text(x + (0.15 if ha == "left" else -0.15), top * 0.93, lab_txt, color=col, fontsize=9.5,
+                va="top", ha=ha, weight="bold")
+    ax.set_xlabel("기록 타정 수율 − 계수기 수율 (%p)".replace("−", "-"))
     ax.set_ylabel("배치 수")
-    ax.grid(axis="x", visible=False)
     hidden = int(((diff <= -10) | (diff >= 4)).sum())
-    ax.set_title(f"배치 82는 기록 수율과 계수기 수율의 차이가 홀로 동떨어져 있다 (분석 기간 {len(shown)}배치)")
-    if hidden:
-        ax.text(1.0, -0.22, f"범위 밖 {hidden}배치(시계열 누락)는 그리지 않았다", transform=ax.transAxes, ha="right",
-                fontsize=7.5, color=plotting.TEXT_2)
+    plotting.headline(fig, "배치 82만 기록 수율과 계수기 수율의 차이가 홀로 동떨어져 있다",
+                      f"분석 기간 {len(shown)}배치의 차이 분포. 기록값을 98.431로 고치면 다른 배치들 사이로 들어온다")
+    plotting.source(fig, f"범위 밖 {hidden}배치(시계열 누락)는 그리지 않았다" if hidden else None)
     plotting.save(fig, config.FIGURES / "8d_batch82_reconciliation.png")
 
 
