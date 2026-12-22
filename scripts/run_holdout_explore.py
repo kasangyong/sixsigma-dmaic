@@ -7,6 +7,8 @@ E4  secondary rules without the log(size) term (one batch size per strength in t
     pre-registered design rank deficient)
 E5  the campaigns that did not follow the main rule
 E6  mean loss at the same batch size, holdout vs analysis
+E7  post hoc: the pre-registered estimators with a minimum-norm solve instead of the full-rank guard
+    (main rule point estimate; secondary rules with the pre-registered bootstrap p). Does not replace the verdicts
 """
 
 from __future__ import annotations
@@ -74,6 +76,20 @@ def main() -> None:
         d = h.assign(comply=improve.comply_by_majority(h, ok)).dropna(subset=["comply"])
         e4[name] = clustered("loss ~ comply + C(strength_mg) + first", d, "comply")
     res["E4_secondary_without_log_size"] = e4
+
+    def pinv_effect(d: pd.DataFrame, with_first: bool = False) -> float:
+        X, y = improve._design(d, "comply", with_first)
+        return float(np.linalg.lstsq(X, y, rcond=None)[0][1])
+
+    hc = h.assign(comply=improve.comply_campaign_length(h))
+    main = hc[~hc["campaign_id"].isin(rh.truncated_ids(hc))]
+    e7: dict[str, object] = {"main_rule_point_only": round(pinv_effect(main), 3)}
+    for name, ok in rules.items():
+        d = h.assign(comply=improve.comply_by_majority(h, ok)).dropna(subset=["comply"])
+        b = improve.campaign_bootstrap(d, lambda x: pinv_effect(x, True), config.N_BOOT, config.SEED)
+        e7[name] = {"effect": round(pinv_effect(d, True), 3),
+                    "p_two_sided_boot": round(float(2 * min((b >= 0).mean(), (b <= 0).mean())), 3)}
+    res["E7_post_hoc_min_norm"] = e7
     res["holdout_batch_sizes_by_strength"] = {int(s): sorted(int(x) for x in g["size"].unique())
                                               for s, g in h.groupby("strength_mg")}
     same = {int(sz): {"analysis": round(float(a.loc[(a["strength_mg"] == st) & (a["size"] == sz), "loss"].mean()), 3),

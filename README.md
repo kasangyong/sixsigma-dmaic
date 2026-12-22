@@ -4,19 +4,43 @@
 
 분석만 하고 끝내지 않습니다. 개선안을 분석에 쓰지 않은 기간의 실제 배치(시간 홀드아웃 384배치)에 대어 보고, 예상한 효과와 실제 효과가 얼마나 다른지 숫자로 보고합니다. 공장에서 파일럿을 돌릴 수 없으니 홀드아웃이 그 역할을 대신합니다.
 
-## 현재 상태
+## 결과
 
-| 단계 | 상태 |
+**[최종 보고서](docs/final-report.md)**에 전체 흐름과 숫자가 있습니다.
+
+| 항목 | 결과 |
 |---|---|
-| 설계와 사전 등록 | 완료 (독립 리뷰 2차 통과) |
-| Define | 예정 |
-| Measure | 예정 |
-| Analyze | 예정 |
-| Improve | 예정 |
-| Control | 예정 |
-| 홀드아웃 검증 | 예정 (Improve·Control에서 판정 기준을 채운 뒤 한 번만 연다) |
+| 기준선 → 목표 | 수율 손실 1.62% → 1.48% (함량 표준화) |
+| 확인된 원인 | 캠페인 첫 배치가 손실을 +1.0%p 더 낸다 |
+| 개선안 | 캠페인을 3배치 이상으로 계획한다. 지킨 캠페인과 안 지킨 캠페인의 배치 비교로는 −0.82%p다. 이미 배치의 89.7%가 지키고 있어서, 캠페인 병합까지 해도 공장 수준은 1.62 → 1.54%(연 34만 정, 목표 격차의 15~54%)다 |
+| 홀드아웃 검증 (384배치, 한 번 실행) | 예측 모델 **통과**, 관리도 **통과**, 예측 구간 **불통과**(너무 넓음), 개선 규칙 **판정 불가**(대조군 소멸과 판정 가드 결함) |
+| 홀드아웃 손실 (탐색) | 표준화 손실 1.80%로 기준선보다 높았다. 거의 5mg(캠페인 3개) 때문이고, 5mg을 빼면 두 기간이 같다 |
+| 8D | 배치 82의 수율 기록 불일치. 대책으로 수율 대조 규칙을 관리 계획에 넣음 |
 
-설계, 데이터 분할, 검증 가설은 [설계 문서](docs/design/2026-12-21-dmaic-design.md)에 있습니다.
+| 단계 | 문서 |
+|---|---|
+| 설계와 사전 등록 | [설계 문서](docs/design/2026-12-21-dmaic-design.md) |
+| Define | [define.md](docs/phases/define.md) |
+| Measure | [measure.md](docs/phases/measure.md) |
+| Analyze | [analyze.md](docs/phases/analyze.md) |
+| 8D 배치 82 | [8d-batch-82.md](docs/8d/8d-batch-82.md) |
+| Improve | [improve.md](docs/phases/improve.md) |
+| Control | [control.md](docs/phases/control.md) |
+| 홀드아웃 검증 | [잠금 해제 기록](docs/phases/holdout_unlock.md) · [결과](docs/phases/holdout.md) |
+
+## 실행
+
+Python 3.11. `data/raw/`에 데이터를 받은 뒤:
+
+```
+pip install -e ".[dev]"
+pytest
+python scripts/run_define.py      # 이어서 run_measure, run_analyze, run_8d_batch82, run_improve, run_control
+python scripts/run_holdout.py     # 홀드아웃 판정 (잠금 해제 기록 필요, 한 번만)
+python scripts/run_holdout_explore.py
+```
+
+홀드아웃 데이터는 `docs/phases/holdout_unlock.md`가 있어야 읽힙니다(`dmaic.io`의 잠금).
 
 ## 데이터
 

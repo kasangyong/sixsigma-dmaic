@@ -71,6 +71,17 @@
       "batches": 378
     }
   },
+  "E7_post_hoc_min_norm": {
+    "main_rule_point_only": -0.176,
+    "R2a": {
+      "effect": -0.077,
+      "p_two_sided_boot": 0.585
+    },
+    "R2b": {
+      "effect": 0.058,
+      "p_two_sided_boot": 0.801
+    }
+  },
   "holdout_batch_sizes_by_strength": {
     "5": [
       240000
