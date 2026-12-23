@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Sigma DMAIC · 타정 수율 손실 개선 대시보드</title>
+<meta name="description" content="공개 제약 공장 데이터 1,005배치로 진행한 6시그마 DMAIC 프로젝트의 분석 대시보드">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f2f4f7; --surface: #ffffff; --surface-2: #f7f8fa; --ink: #191919; --ink-2: #5f6670; --ink-3: #8a9099;
+  --line: #dde1e7; --grid: #e7e7e7; --axis: #c2c2c2;
+  --bar: #13233f; --bar-ink: #e9eef6; --bar-ink-2: #9fb0c8; --side-active: #e8f0fc;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --muted: #c9ced6;
+  --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d; --good-text: #006c10;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --surface-2: #202224; --ink: #efefef; --ink-2: #a3a8ae; --ink-3: #7d8288;
+  --line: #2e3033; --grid: #303030; --axis: #474747;
+  --bar: #0f1622; --bar-ink: #e9eef6; --bar-ink-2: #8796ab; --side-active: #1c2a3f;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --muted: #3a3d41; --good-text: #53c556;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 13.5px/1.5 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+a { color: var(--s1); }
+button, select { font: inherit; }
+
+/* ---------- top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; height: 52px; background: var(--bar); color: var(--bar-ink);
+  display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.logo { width: 30px; height: 30px; border-radius: 6px; background: #257de0; color: #fff; display: grid; place-items: center;
+  font-weight: 800; font-size: 13px; letter-spacing: -.02em; flex: none; }
+.app { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.crumb { color: var(--bar-ink-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb b { color: var(--bar-ink); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+  background: rgba(10,172,35,.16); color: #7ee08b; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.spacer { flex: 1; }
+.ctrl { display: flex; align-items: center; gap: 8px; }
+.ctrl label { color: var(--bar-ink-2); font-size: 12px; }
+.ctrl select, .ctrl button { background: rgba(255,255,255,.08); color: var(--bar-ink); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 6px; height: 30px; padding: 0 10px; cursor: pointer; }
+.ctrl select option { color: #191919; }
+.ctrl a { color: var(--bar-ink); font-size: 12.5px; text-decoration: none; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 5px 10px; }
+@media (max-width: 900px) { .crumb, .chip, .ctrl label { display: none; } }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: calc(100vh - 52px); }
+.side { background: var(--surface); border-right: 1px solid var(--line); padding: 14px 10px; position: sticky; top: 52px;
+  height: calc(100vh - 52px); overflow: auto; }
+.side h4 { font-size: 11px; letter-spacing: .08em; color: var(--ink-3); margin: 6px 10px 6px; font-weight: 700; }
+.side a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; }
+.side a .ph { width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); flex: none; }
+.side a:hover { background: var(--surface-2); }
+.side a[aria-current="page"] { background: var(--side-active); color: var(--s1); font-weight: 600; }
+.side a[aria-current="page"] .ph { background: var(--s1); color: #fff; border-color: var(--s1); }
+.side .info { margin: 16px 10px 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+.side .info div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.side .info b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; display: flex; overflow-x: auto; gap: 4px; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .side h4, .side .info { display: none; }
+  .side a { white-space: nowrap; }
+}
+main { padding: 18px 22px 48px; min-width: 0; }
+
+/* ---------- tollgate stepper ---------- */
+.gates { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
+.gate { padding: 10px 12px; border-right: 1px solid var(--line); position: relative; cursor: pointer; text-decoration: none; color: inherit; }
+.gate:last-child { border-right: 0; }
+.gate .top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+.gate .top i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
+  background: var(--good); color: #fff; flex: none; }
+.gate .top i.part { background: var(--warn); color: #0b0b0b; }
+.gate .res { font-size: 12px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gate[aria-current="step"] { background: var(--side-active); box-shadow: inset 0 -3px 0 var(--s1); }
+@media (max-width: 900px) { .gates { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gate:nth-child(3) { border-right: 0; } }
+
+/* ---------- panels and cards ---------- */
+.panel { display: none; }
+.panel.on { display: block; }
+.ptitle { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 12px; flex-wrap: wrap; }
+.ptitle h1 { font-size: 19px; margin: 0; }
+.ptitle .q { color: var(--ink-2); font-size: 13.5px; }
+.grid { display: grid; gap: 14px; margin-bottom: 14px; }
+.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 1180px) { .c5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .c5, .c4, .c3, .c2, .c21 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; display: flex; flex-direction: column; }
+.card > .hd { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.card > .hd h3 { font-size: 13.5px; margin: 0; font-weight: 700; }
+.card > .hd .src { font-size: 11.5px; color: var(--ink-3); margin-left: auto; white-space: nowrap; }
+.card > .hd .src + .btn { margin-left: 4px; }
+.card > .hd .btn { margin-left: auto; }
+.btn { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); border-radius: 5px; font-size: 11.5px; padding: 2px 8px; cursor: pointer; }
+.btn:hover { color: var(--ink); }
+.card > .bd { padding: 12px 14px; flex: 1; }
+.card .sub { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+.card .foot { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; }
+
+/* KPI */
+.kpi { padding: 12px 14px; }
+.kpi .l { font-size: 12px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 6px; }
+.kpi .v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-left: 2px; }
+.kpi .n { font-size: 12px; color: var(--ink-2); }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.st i { font-style: normal; width: 15px; height: 15px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9.5px; color: #fff; background: var(--c); }
+.st.k-warn i, .st.k-na i { color: #0b0b0b; }
+.st.k-good { --c: var(--good); color: var(--good-text); }
+.st.k-warn { --c: var(--warn); color: var(--ink); }
+.st.k-crit { --c: var(--crit); color: var(--crit); }
+.st.k-na { --c: var(--warn); color: var(--ink-2); }
+.st.k-info { --c: var(--s1); color: var(--ink-2); }
+
+/* tables */
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+td.num, th.num { text-align: right; }
+tr.hl td { background: var(--side-active); }
+tr.dim td { color: var(--ink-3); }
+table.kv th { width: 120px; background: transparent; }
+details { margin-top: 8px; font-size: 12.5px; }
+summary { cursor: pointer; color: var(--ink-2); }
+
+/* charts */
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+svg .val { fill: var(--ink); font-weight: 600; }
+svg .gridline { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .hit { fill: transparent; }
+svg g.item:focus { outline: none; }
+svg g.item:focus-visible .mark { stroke: var(--ink); stroke-width: 2; }
+svg .dimmed { opacity: .28; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.legend span.line::before { height: 2px; width: 14px; border-radius: 1px; vertical-align: 3px; }
+.legend span.dash::before { height: 0; width: 14px; border-top: 2px dashed var(--c); background: none; vertical-align: 3px; }
+.fig img { width: 100%; height: auto; border-radius: 4px; background: #fff; display: block; }
+
+/* misc */
+.badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid; }
+.b-confirm { color: var(--s1); border-color: var(--s1); }
+.b-assoc { color: var(--ink); border-color: var(--axis); background: var(--surface-2); }
+.b-hyp { color: var(--ink-2); border-color: var(--line); border-style: dashed; }
+.b-none { color: var(--ink-3); border-color: var(--line); }
+.yfx { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 12px; line-height: 1.7; }
+.yfx b { color: var(--s1); }
+ul.find { margin: 0; padding-left: 18px; }
+ul.find li { margin: 4px 0; }
+.rpn { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--s1); vertical-align: middle; margin-right: 6px; }
+.note { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16); border-radius: 6px; padding: 7px 9px; font-size: 12px; max-width: 280px; opacity: 0; transition: opacity .08s; }
+#tip strong { display: block; font-size: 13px; margin-bottom: 2px; }
+#tip .row { display: flex; gap: 7px; align-items: center; }
+#tip .key { width: 12px; height: 2px; border-radius: 1px; background: var(--c); flex: none; }
+footer { margin-top: 20px; font-size: 12px; color: var(--ink-3); }
+
+@media print {
+  .topbar .ctrl, .side, .gates, .btn { display: none !important; }
+  .layout { display: block; }
+  .panel { display: block !important; page-break-before: always; }
+  .panel:first-of-type { page-break-before: auto; }
+  body { background: #fff; }
+  .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo" aria-hidden="true">6σ</div>
+  <div class="app">Quality Analytics</div>
+  <div class="crumb">Six Sigma 과제 · <b>타정 공정 배치 수율 손실 감소</b></div>
+  <span class="chip">DMAIC 완료 · 홀드아웃 검증 완료</span>
+  <div class="spacer"></div>
+  <div class="ctrl">
+    <label for="fs">함량</label>
+    <select id="fs" aria-label="함량 필터">
+      <option value="all">전체</option><option value="5mg">5mg</option><option value="10mg">10mg</option>
+      <option value="20mg">20mg</option><option value="40mg">40mg</option>
+    </select>
+    <button id="theme" type="button" aria-label="화면 테마 전환">다크</button>
+    <button id="print" type="button">인쇄</button>
+    <a href="https://github.com/kasangyong/sixsigma-dmaic">GitHub</a>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="DMAIC 단계">
+    <h4>프로젝트</h4>
+    <a href="#overview" data-tab="overview"><span class="ph">◎</span>개요</a>
+    <h4>DMAIC</h4>
+    <a href="#define" data-tab="define"><span class="ph">D</span>Define</a>
+    <a href="#measure" data-tab="measure"><span class="ph">M</span>Measure</a>
+    <a href="#analyze" data-tab="analyze"><span class="ph">A</span>Analyze</a>
+    <a href="#improve" data-tab="improve"><span class="ph">I</span>Improve</a>
+    <a href="#control" data-tab="control"><span class="ph">C</span>Control</a>
+    <h4>검증 · 후속</h4>
+    <a href="#verify" data-tab="verify"><span class="ph">V</span>홀드아웃 검증</a>
+    <a href="#actions" data-tab="actions"><span class="ph">→</span>후속 조치 · 8D</a>
+    <div class="info" id="info"></div>
+  </nav>
+
+  <main>
+    <div class="gates" id="gates"></div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="panel" id="p-overview" aria-labelledby="t-overview">
+      <div class="ptitle"><h1 id="t-overview">프로젝트 개요</h1><span class="q" id="ov-scope"></span></div>
+      <div class="grid c5" id="kpis"></div>
+      <div class="grid c21">
+        <div class="card"><div class="hd"><h3>Y = f(X): 확인된 원인 구조</h3><span class="src">Analyze 3절</span></div>
+          <div class="bd">
+            <div class="yfx" id="yfx"></div>
+            <p class="foot">확인 = 홀드아웃 전 분석에서 효과와 방향이 확인된 X. 연관 = 결과 변수라 조작할 수 없거나 인과가 불분명한 X.</p>
+          </div></div>
+        <div class="card"><div class="hd"><h3>검증 판정 요약</h3><span class="src">사전 등록 · 1회 판정</span></div>
+          <div class="bd"><table id="ov-verdict"></table></div></div>
+      </div>
+      <div class="grid c21">
+        <div class="card"><div class="hd"><h3>손실 파레토</h3><span class="src">Define</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div class="legend" id="ov-pareto-lg"></div><div id="ov-pareto"></div>
+          <details><summary>표로 보기</summary><table id="ov-pareto-t"></table></details></div></div>
+        <div class="card"><div class="hd"><h3>핵심 결론</h3></div>
+          <div class="bd"><ul class="find" id="findings"></ul></div></div>
+      </div>
+    </section>
+
+    <!-- ================= DEFINE ================= -->
+    <section class="panel" id="p-define" aria-labelledby="t-define">
+      <div class="ptitle"><h1 id="t-define">Define</h1><span class="q">문제를 숫자로 고정하고 범위를 정한다</span></div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>프로젝트 차터</h3><span class="src" data-src="charter"></span></div>
+          <div class="bd"><table class="kv" id="charter"></table></div></div>
+        <div style="display:grid;gap:14px">
+          <div class="card"><div class="hd"><h3>VOC → CTQ</h3><span class="src" data-src="voc"></span><button class="btn" data-csv>CSV</button></div>
+            <div class="bd tw"><table id="voc"></table></div></div>
+          <div class="card"><div class="hd"><h3>품질 비용 (COPQ)</h3><span class="src">Define 3절</span></div>
+            <div class="bd"><div class="grid c3" id="copq" style="margin:0"></div>
+            <p class="foot">정제 1정 €0.005 / 0.02 / 0.05를 가정한 값이다. 단가는 공개되지 않았다.</p></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>SIPOC</h3><span class="src" data-src="sipoc"></span><button class="btn" data-csv>CSV</button></div>
+        <div class="bd tw"><table id="sipoc"></table><p class="foot" id="sipoc-note"></p></div></div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>손실 파레토</h3><span class="src">배치 크기 가중</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div class="legend" id="pareto-lg"></div><div id="pareto"></div>
+          <details><summary>표로 보기</summary><table id="pareto-t"></table></details>
+          <p class="foot">1위 미계측 손실은 결함 범주가 아니라 계수기에 잡히지 않은 잔차다. 원인 데이터가 있는 가장 큰 항목은 시동 폐기다.</p></div></div>
+        <div class="card"><div class="hd"><h3>함량별 손실 구성</h3><span class="src">비가중 배치 평균</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div class="legend" id="comp-lg"></div><div id="comp"></div>
+          <details><summary>표로 보기</summary><table id="comp-t"></table></details>
+          <p class="foot">함량 비교는 배치 크기와 교락돼 있다. 5mg 타정 후 손실은 −0.01%p(순값)로, 막대에서는 0으로 그렸다.</p></div></div>
+      </div>
+    </section>
+
+    <!-- ================= MEASURE ================= -->
+    <section class="panel" id="p-measure" aria-labelledby="t-measure">
+      <div class="ptitle"><h1 id="t-measure">Measure</h1><span class="q">기준선, 시그마 수준, 측정 시스템, 공정능력</span></div>
+      <div class="grid c21">
+        <div class="card"><div class="hd"><h3>기준선과 목표 (함량별)</h3><span class="src">Measure 4·8절</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd tw"><table id="baseline"></table>
+          <p class="foot">손실 %는 정제 가중. 목표는 같은 배치 크기 안 시동 폐기 하위 25%까지 격차의 절반을 줄인 값이다.</p></div></div>
+        <div class="card"><div class="hd"><h3>시그마 척도</h3><span class="src">DPMO 기준, 1.5 이동</span></div>
+          <div class="bd"><div id="ruler"></div>
+          <p class="foot">결함 = 버려진 정제(규격 이탈 아님). 목표를 달성해도 0.04σ만 올라, 관리 지표는 손실 %로 둔다.</p></div></div>
+      </div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>측정 시스템 분석 (MSA)</h3><span class="src">Measure 3절</span></div>
+          <div class="bd"><p class="sub">반복 측정 원자료가 없어 Gage R&R 대신, 독립된 두 기록(수율 장부 vs 타정기 계수기)의 차이로 %GRR 유사치를 냈다</p>
+          <div id="msa"></div><div id="msa-note" class="foot"></div></div></div>
+        <div class="card"><div class="hd"><h3>공정능력: 용출 (보조 CTQ)</h3><span class="src">Q = 75 가정, 1단계 Q+5</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd tw"><table id="cap"></table>
+          <p class="foot">정제 6개 중 최솟값의 분포에 대한 지수라 개별 정제 기준 1.33과 바로 비교하지 않는다. 그래도 함량이 높을수록 여유가 작다는 결론은 규격 가정과 무관하다.</p>
+          <details><summary>20mg 공정능력 보고서 (Cpk 0.47, Ppk 0.37)</summary><div class="fig" style="margin-top:8px"><img src="img/mtb_2_capability_dissolution.png" alt="20mg 용출 최솟값의 공정능력 보고서" loading="lazy"></div></details></div></div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYZE ================= -->
+    <section class="panel" id="p-analyze" aria-labelledby="t-analyze">
+      <div class="ptitle"><h1 id="t-analyze">Analyze</h1><span class="q">어떤 X가 손실(Y)을 움직이는가</span></div>
+      <div class="grid c21">
+        <div class="card"><div class="hd"><h3>X-Y 매트릭스 (증거 기준)</h3><span class="src" data-src="xy"></span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd tw"><table id="xy"></table>
+          <p class="foot">팀 투표 점수가 아니라 데이터로 잰 효과 크기로 순위를 매겼다. 원료·설정값 후보 25개는 Holm 보정 뒤 유의한 것이 없었다.</p></div></div>
+        <div class="card"><div class="hd"><h3>함량별 첫 배치 효과</h3><span class="src">캠페인 군집 95% CI</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div id="first"></div>
+          <details><summary>표로 보기</summary><table id="first-t"></table></details>
+          <p class="foot">기제가 확인된 몫은 시동 폐기 +0.30%p, 가장 큰 몫(미계측 +0.57%p)은 위치만 확인됐다.</p></div></div>
+      </div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>캠페인 안 순서별 평균 손실</h3><span class="src">전체 함량</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div class="legend" id="pos-lg"></div><div id="pos"></div>
+          <details><summary>표로 보기</summary><table id="pos-t"></table></details></div></div>
+        <div class="card"><div class="hd"><h3>캠페인 길이 × 첫 배치 여부</h3><span class="src">전체 함량 · 중앙값 · 사분위 (3.5% 위는 잘림)</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div class="legend" id="len-lg"></div><div id="len"></div>
+          <details><summary>표로 보기</summary><table id="len-t"></table></details></div></div>
+      </div>
+      <div class="card"><div class="hd"><h3>특성요인도 (6M, 증거 수준 표시)</h3><span class="src">Analyze 2절</span></div>
+        <div class="bd fig"><img src="img/mtb_7_fishbone.png" alt="배치 수율 손실의 특성요인도. 6M 범주별 원인 후보와 증거 수준" loading="lazy"></div></div>
+    </section>
+
+    <!-- ================= IMPROVE ================= -->
+    <section class="panel" id="p-improve" aria-labelledby="t-improve">
+      <div class="ptitle"><h1 id="t-improve">Improve</h1><span class="q">캠페인을 3배치 이상으로 계획한다</span></div>
+      <div class="grid c4" id="imp-kpi"></div>
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>pFMEA (개선안 위험 평가)</h3><span class="src" data-src="pfmea"></span><button class="btn" data-csv>CSV</button></div>
+        <div class="bd tw"><table id="pfmea"></table><p class="foot" id="pfmea-note"></p></div></div>
+      <div class="note">배치 비교 효과(−0.82%p)는 분석 기간 배치의 89.7%가 이미 규칙을 지키고 있어 공장 전체로 그대로 옮겨지지 않는다. 공장 수준 효과는 같은 제품 캠페인을 합치는 시나리오로 따로 계산했다.</div>
+    </section>
+
+    <!-- ================= CONTROL ================= -->
+    <section class="panel" id="p-control" aria-labelledby="t-control">
+      <div class="ptitle"><h1 id="t-control">Control</h1><span class="q">관리도 4종과 관리 계획</span></div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>관리도 구성과 Phase I 신호</h3><span class="src" data-src="charts"></span></div>
+          <div class="bd tw"><table id="charts"></table>
+          <p class="foot">모든 관리도는 로그 손실에서 함량 × 첫 배치 평균을 뺀 잔차를 쓴다. 캠페인 안 자기상관 때문에 σ는 이동범위가 아니라 잔차 표준편차로 잡는다.</p></div></div>
+        <div class="card"><div class="hd"><h3>주 규칙 준수율 (선행 지표)</h3><span class="src">전체 함량 · 3개월 이동</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div class="legend" id="cmp-lg"></div><div id="cmp"></div>
+          <details><summary>표로 보기</summary><table id="cmp-t"></table></details></div></div>
+      </div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>관리 계획 (Control Plan)</h3><span class="src" data-src="control_plan"></span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd tw"><table id="cplan"></table></div></div>
+        <div class="card"><div class="hd"><h3>I-MR 관리도 (20mg, 분석 기간)</h3><span class="src">관리도 A</span></div>
+          <div class="bd fig"><img src="img/mtb_10_imr_control_20mg.png" alt="20mg 로그 손실 잔차의 I-MR 관리도" loading="lazy"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= VERIFY ================= -->
+    <section class="panel" id="p-verify" aria-labelledby="t-verify">
+      <div class="ptitle"><h1 id="t-verify">홀드아웃 검증</h1><span class="q" id="v-scope"></span></div>
+      <div class="grid c4" id="verdicts"></div>
+      <div class="grid c2">
+        <div class="card"><div class="hd"><h3>H3: 관리도별 신호율</h3><span class="src">전체 함량 · 기준은 "하나라도" 6.96% 이하</span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd"><div id="h3"></div><details><summary>표로 보기</summary><table id="h3-t"></table></details></div></div>
+        <div class="card"><div class="hd"><h3>H3 신호 배치 목록</h3><span class="src" id="sig-n"></span><button class="btn" data-csv>CSV</button></div>
+          <div class="bd tw" style="max-height:330px;overflow:auto"><table id="sig"></table></div></div>
+      </div>
+      <div class="card"><div class="hd"><h3>검정력: 개선 규칙을 다시 검증하려면</h3><span class="src">시뮬레이션 2,000회 · 단측 α 0.025</span><button class="btn" data-csv>CSV</button></div>
+        <div class="bd"><div class="legend" id="pow-lg"></div><div id="pow"></div>
+        <details><summary>표로 보기</summary><table id="pow-t"></table></details><p class="foot" id="pow-foot"></p></div></div>
+    </section>
+
+    <!-- ================= ACTIONS ================= -->
+    <section class="panel" id="p-actions" aria-labelledby="t-actions">
+      <div class="ptitle"><h1 id="t-actions">후속 조치 · 8D</h1><span class="q">남은 과제와 특수 원인 조사</span></div>
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>후속 조치 목록</h3><span class="src" data-src="actions"></span><button class="btn" data-csv>CSV</button></div>
+        <div class="bd tw"><table id="actions"></table></div></div>
+      <div class="card"><div class="hd"><h3>8D: 배치 82 (기록 수율 불일치)</h3><span class="src" data-src="eightd"></span></div>
+        <div class="bd"><table class="kv" id="eightd"></table></div></div>
+    </section>
+
+    <footer id="footer"></footer>
+  </main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 2) => Number(x).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const int = x => Number(x).toLocaleString("ko-KR");
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let D = null, S = "all";
+
+// ---------- DOM helpers ----------
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e); return e;
+}
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function svg(host, w, h) { const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }); $(host).replaceChildren(s); return s; }
+function h(tag, parent, text, cls) {
+  const e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = text;
+  if (cls) e.className = cls; if (parent) parent.appendChild(e); return e;
+}
+function vbar(g, x, y0, y1, w) {
+  const top = Math.min(y0, y1), hgt = Math.abs(y1 - y0), r = Math.min(4, hgt, w / 2);
+  return el("path", { d: `M${x},${y0} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${y0} Z`, class: "mark" }, g);
+}
+function hbar(g, x0, x1, y, hgt, round = true) {
+  const w = x1 - x0; if (w <= 0) return null;
+  if (!round) return el("rect", { x: x0, y, width: w, height: hgt, class: "mark" }, g);
+  const r = Math.min(4, w, hgt / 2);
+  return el("path", { d: `M${x0},${y} H${x1 - r} Q${x1},${y} ${x1},${y + r} V${y + hgt - r} Q${x1},${y + hgt} ${x1 - r},${y + hgt} H${x0} Z`, class: "mark" }, g);
+}
+function legend(id, items) {
+  const box = $(id); box.replaceChildren();
+  for (const it of items) { const s = h("span", box, it.label, it.kind || ""); s.style.setProperty("--c", it.color); }
+}
+function table(id, head, rows, opt = {}) {
+  const t = $(id); t.replaceChildren();
+  if (head) { const tr = h("tr", h("thead", t)); head.forEach((c, i) => h("th", tr, c, opt.num && opt.num.includes(i) ? "num" : "")); }
+  const tb = h("tbody", t);
+  rows.forEach((r, ri) => {
+    const row = h("tr", tb);
+    if (opt.rowClass) row.className = opt.rowClass(ri) || "";
+    r.forEach((c, i) => {
+      const td = h("td", row, null, opt.num && opt.num.includes(i) ? "num" : "");
+      if (c instanceof Node) td.appendChild(c); else td.textContent = c;
+    });
+  });
+}
+function kv(id, rows) {
+  const t = $(id); t.replaceChildren(); const tb = h("tbody", t);
+  rows.forEach(([k, v]) => { const tr = h("tr", tb); h("th", tr, k); const td = h("td", tr); if (v instanceof Node) td.appendChild(v); else td.textContent = v; });
+}
+function status(kind, label) {
+  const icon = { good: "✓", crit: "✕", warn: "!", na: "–", info: "i" }[kind];
+  const s = document.createElement("span"); s.className = "st k-" + kind;
+  const i = h("i", s, icon); i.setAttribute("aria-hidden", "true"); h("span", s, label); return s;
+}
+function badge(level) {
+  const cls = { "확인": "b-confirm", "연관": "b-assoc", "가설": "b-hyp", "약한 가설": "b-hyp", "근거 없음": "b-none" }[level] || "b-none";
+  const b = document.createElement("span"); b.className = "badge " + cls; b.textContent = level; return b;
+}
+const sel = name => S === "all" || S === name;
+
+// ---------- tooltip ----------
+const tip = $("tip");
+function showTip(ev, title, rows) {
+  tip.replaceChildren(); h("strong", tip, title);
+  for (const r of rows) {
+    const row = h("div", tip, null, "row");
+    if (r.color) { const k = h("span", row, null, "key"); k.style.setProperty("--c", r.color); }
+    h("span", row, r.text);
+  }
+  let x = ev.clientX, y = ev.clientY;
+  if (ev.type === "focus") { const b = ev.currentTarget.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  tip.style.opacity = 1;
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, x + 14)) + "px";
+  tip.style.top = Math.max(60, y - tip.offsetHeight - 12) + "px";
+}
+const hideTip = () => { tip.style.opacity = 0; };
+function hover(target, title, rows) {
+  target.setAttribute("tabindex", "0");
+  target.setAttribute("aria-label", title + ": " + rows.map(r => r.text).join(", "));
+  const on = ev => showTip(ev, title, rows);
+  target.addEventListener("pointermove", on); target.addEventListener("focus", on);
+  target.addEventListener("pointerleave", hideTip); target.addEventListener("blur", hideTip);
+}
+function yAxis(g, x0, x1, scale, ticks, unit = "") {
+  for (const t of ticks) {
+    const y = scale(t);
+    el("line", { x1: x0, x2: x1, y1: y, y2: y, class: t === ticks[0] ? "axis" : "gridline" }, g);
+    txt(g, x0 - 7, y + 4, t + unit, { "text-anchor": "end" });
+  }
+}
+
+// ---------- tabs ----------
+const TABS = ["overview", "define", "measure", "analyze", "improve", "control", "verify", "actions"];
+function showTab() {
+  const id = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  TABS.forEach(t => $("p-" + t).classList.toggle("on", t === id));
+  highlight(id);
+  window.scrollTo({ top: 0 });
+}
+function currentTab() { const h_ = location.hash.slice(1); return TABS.includes(h_) ? h_ : "overview"; }
+function highlight(id) {
+  document.querySelectorAll(".side a").forEach(a => { if (a.dataset.tab === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".gate").forEach(g => { if (g.dataset.tab === id) g.setAttribute("aria-current", "step"); else g.removeAttribute("aria-current"); });
+}
+addEventListener("hashchange", showTab);
+
+// ---------- controls ----------
+const qs = new URLSearchParams(location.search).get("s");
+if (["5mg", "10mg", "20mg", "40mg"].includes(qs)) { S = qs; $("fs").value = qs; }
+$("fs").addEventListener("change", e => {
+  S = e.target.value;
+  const u = new URL(location.href); if (S === "all") u.searchParams.delete("s"); else u.searchParams.set("s", S);
+  history.replaceState(null, "", u); if (D) renderAll();
+});
+const saved = localStorage.getItem("ss-theme");
+if (saved) document.documentElement.dataset.theme = saved;
+else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+const themeLabel = () => { $("theme").textContent = document.documentElement.dataset.theme === "dark" ? "라이트" : "다크"; };
+themeLabel();
+$("theme").addEventListener("click", () => {
+  const d = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = d; localStorage.setItem("ss-theme", d); themeLabel(); if (D) renderAll();
+});
+$("print").addEventListener("click", () => print());
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-csv]"); if (!b) return;
+  const t = b.closest(".card").querySelector("table"); if (!t) return;
+  const cell = c => { const k = c.cloneNode(true); k.querySelectorAll("[aria-hidden]").forEach(n => n.remove()); return '"' + k.textContent.trim().replace(/"/g, '""') + '"'; };
+  const rows = [...t.querySelectorAll("tr")].map(r => [...r.children].map(cell).join(","));
+  const blob = new Blob(["\ufeff" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = (b.closest(".card").querySelector("h3").textContent.replace(/[^\w가-힣]+/g, "_")) + ".csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+fetch("data.json").then(r => r.json()).then(d => { D = d; renderAll(); showTab(); })
+  .catch(e => { $("ov-scope").textContent = "데이터를 불러오지 못했습니다: " + e; showTab(); });
+
+// =====================================================================
+function renderAll() {
+  const C = { s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), s4: css("--s4"), muted: css("--muted"), ink2: css("--ink-2"), surface: css("--surface") };
+  const m = D.meta, k = D.kpi, M = D.measured, docs = D.docs;
+  const st = S === "all" ? null : D.strengths.find(x => x.strength === S);
+  document.querySelectorAll("[data-src]").forEach(e => { e.textContent = docs[e.dataset.src].src.replace("docs/", ""); });
+
+  // ---------- side info ----------
+  const info = $("info"); info.replaceChildren();
+  [["분석 기간", m.period], ["분석 배치", int(m.batches)], ["캠페인", m.campaigns], ["홀드아웃", int(m.holdout_batches) + "배치"], ["함량 필터", S === "all" ? "전체" : S]]
+    .forEach(([a, b]) => { const d = h("div", info); h("span", d, a); h("b", d, b); });
+
+  // ---------- tollgates ----------
+  const gates = [
+    ["define", "D", "Define", "손실 1.62%, 연 709만 정"], ["measure", "M", "Measure", "3.64σ · 목표 1.48%"],
+    ["analyze", "A", "Analyze", "첫 배치 +1.0%p 확인"], ["improve", "I", "Improve", "캠페인 3배치 이상"],
+    ["control", "C", "Control", "관리도 4종 · 관리 계획"], ["verify", "V", "Verify", "H1·H3 통과, H2 판정 불가, H4 불통과", true],
+  ];
+  const gb = $("gates"); gb.replaceChildren();
+  for (const [tab, , name, res, part] of gates) {
+    const a = h("a", gb, null, "gate"); a.href = "#" + tab; a.dataset.tab = tab;
+    const top = h("div", a, null, "top"); const i = h("i", top, part ? "!" : "✓", part ? "part" : ""); i.setAttribute("aria-hidden", "true");
+    h("span", top, name); h("div", a, res, "res");
+    a.title = part ? "부분 통과" : "완료";
+  }
+
+  // ================= OVERVIEW =================
+  $("ov-scope").textContent = `${m.period} · ${int(m.batches)}배치 · ${m.campaigns}캠페인 · 데이터 ${m.source}`;
+  {
+    const loss = st ? st.weighted_loss : k.loss, goal = st ? st.goal : k.goal;
+    const sig = st ? st.sigma_level : k.sigma_level, dpmo = st ? st.dpmo : k.dpmo;
+    const fe = st ? st.first_effect : k.first_effect, fci = st ? st.first_ci : k.first_ci;
+    const tiles = [
+      { l: "기준선 손실" + (st ? ` (${S})` : " (표준화)"), v: fmt(loss), u: "%", n: `목표 ${fmt(goal)}%`, s: status("warn", "목표 미검증") },
+      { l: "시그마 수준 (단기)", v: fmt(sig), u: "σ", n: `DPMO ${int(dpmo)}`, s: status("info", "기준선") },
+      { l: "첫 배치 추가 손실", v: "+" + fmt(fe), u: "%p", n: `95% CI ${fmt(fci[0])} ~ ${fmt(fci[1])}`, s: status("good", "원인 확인") },
+      { l: "연간 손실 정제", v: fmt(k.lost_per_year / 1e4, 0), u: "만 정", n: `€${fmt(k.cost_per_year_eur.low / 1e4, 1)}만 ~ ${fmt(k.cost_per_year_eur.high / 1e4, 0)}만 (가정)`, s: null },
+      { l: "홀드아웃 판정", v: "2 / 4", u: "통과", n: "H2 판정 불가 · H4 불통과", s: status("warn", "부분 통과") },
+    ];
+    const box = $("kpis"); box.replaceChildren();
+    for (const t of tiles) {
+      const c = h("div", box, null, "card kpi");
+      const l = h("div", c, null, "l"); h("span", l, t.l); if (t.s) l.appendChild(t.s);
+      const v = h("div", c, t.v, "v"); h("small", v, t.u); h("div", c, t.n, "n");
+    }
+    const y = $("yfx"); y.replaceChildren();
+    y.append("Y(배치 수율 손실 %) = f( ");
+    [["캠페인 첫 배치", "+1.0%p", true], ["캠페인 길이 ≥ 3", "−0.82%p", true], ["정지 시간", "+0.27/SD"], ["본압 SD", "+0.23/SD"], ["시동 충전 조정 폭", "+0.22/SD"]]
+      .forEach(([x, e, conf], i) => { if (i) y.append(", "); if (i === 2) y.appendChild(document.createElement("br")); const b = h(conf ? "b" : "span", y, x); y.append(` ${e}`); });
+    y.append(" ) + ε");
+    y.appendChild(document.createElement("br"));
+    const sm = h("span", y, "굵게 = 확인 · 나머지 = 연관 (결과 변수)"); sm.style.color = "var(--ink-2)"; sm.style.fontSize = "12px";
+
+    const H = D.holdout;
+    table("ov-verdict", ["가설", "판정", "값"], [
+      ["H1 예측 모델", status(H.H1.pass ? "good" : "crit", H.H1.pass ? "통과" : "불통과"), `MAE ${fmt(H.H1.mae_model, 3)}`],
+      ["H2 개선 규칙", status("na", "판정 불가"), `${H.H2.comply} 대 ${H.H2.not}캠페인`],
+      ["H3 관리도", status(H.H3.pass ? "good" : "crit", H.H3.pass ? "통과" : "불통과"), `${fmt(H.H3.rate * 100)}% ≤ ${fmt(H.H3.threshold * 100)}%`],
+      ["H4 예측 구간", status(H.H4.pass ? "good" : "crit", H.H4.pass ? "통과" : "불통과"), `포함률 ${fmt(H.H4.coverage * 100, 1)}%`],
+    ]);
+    const f = $("findings"); f.replaceChildren();
+    [
+      "손실의 원인 위치는 캠페인 첫 배치다. 네 함량 모두 같은 방향이고, 홀드아웃에서도 나타났다(+0.74%p, 탐색)",
+      "캠페인 3배치 이상 규칙은 비용이 거의 없어 유지한다. 다만 효과 자체는 대조군이 사라져 검증하지 못했다",
+      "관리도는 새 기간에서 신호율 기준(6.96% 이하)을 지켰다(H3). 신호 24개 중 22개는 분석 기간 범위 밖 성분이 있었다",
+      "손실을 실제로 내리려면 시동 폐기 자체(DOE)와 미계측 손실(43%)의 정체를 다뤄야 한다",
+    ].forEach(s => h("li", f, s));
+  }
+  paretoChart("ov-pareto", "ov-pareto-lg", "ov-pareto-t", C);
+
+  // ================= DEFINE =================
+  kv("charter", docs.charter.rows);
+  table("voc", docs.voc.head, docs.voc.rows);
+  table("sipoc", docs.sipoc.head, docs.sipoc.rows); $("sipoc-note").textContent = docs.sipoc.note;
+  {
+    const box = $("copq"); box.replaceChildren();
+    [["low", "낮은 가정"], ["mid", "중간 가정"], ["high", "높은 가정"]].forEach(([key, lab]) => {
+      const c = h("div", box, null, "kpi"); c.style.padding = "4px 0";
+      h("div", c, lab, "l"); const v = h("div", c, "€" + fmt(k.cost_per_year_eur[key] / 1e4, 1), "v"); v.style.fontSize = "22px"; h("small", v, "만/년");
+    });
+  }
+  paretoChart("pareto", "pareto-lg", "pareto-t", C);
+  compChart(C);
+
+  // ================= MEASURE =================
+  table("baseline", ["함량", "배치", "캠페인", "손실 %", "목표 %", "DPMO", "시그마"],
+    [...D.strengths.map(s => [s.strength, s.batches, s.campaigns, fmt(s.weighted_loss), fmt(s.goal), int(s.dpmo), fmt(s.sigma_level)]),
+     ["전체", m.batches, m.campaigns, fmt(k.loss), fmt(k.goal), int(k.dpmo), fmt(k.sigma_level)]],
+    { num: [1, 2, 3, 4, 5, 6], rowClass: i => (S !== "all" && D.strengths[i] && D.strengths[i].strength === S) ? "hl" : (S !== "all" && i < 4 ? "dim" : "") });
+  rulerChart(C);
+  msaChart(C);
+  table("cap", ["함량", "평균 %", "SD", "LSL", "Ppl", "1단계 미달 (관측)"],
+    M.capability.map(c => [c.strength, fmt(c.mean, 1), fmt(c.sd), fmt(c.lsl, 0), fmt(c.ppl), fmt(c.below_obs, 1) + "%"]),
+    { num: [1, 2, 3, 4, 5], rowClass: i => S === "all" ? "" : (M.capability[i].strength === S ? "hl" : "dim") });
+
+  // ================= ANALYZE =================
+  table("xy", docs.xy.head, docs.xy.rows.map(r => [r[0], r[1], r[2], badge(r[3])]));
+  firstChart(C); posChart(C); lenChart(C);
+
+  // ================= IMPROVE =================
+  {
+    const im = D.improve, box = $("imp-kpi"); box.replaceChildren();
+    [
+      { l: "규칙 지킴 대 안 지킴 (배치 비교)", v: fmt(im.effect), u: "%p", n: `95% CI ${fmt(im.effect_ci[0])} ~ ${fmt(im.effect_ci[1])} (캠페인 부트스트랩)` },
+      { l: "캠페인 합치기 시나리오 절감", v: fmt(im.merge_saved_per_year / 1e4, 0), u: "만 정/년", n: "같은 제품 캠페인을 최대 3개월 앞당겨 합칠 때" },
+      { l: "시나리오 적용 후 손실", v: fmt(k.loss) + " → " + fmt(im.merge_loss_after), u: "%", n: `목표 ${fmt(k.goal)}%` },
+      { l: "목표 격차 해소율", v: "15~" + fmt(im.merge_gap_closed * 100, 0), u: "%", n: "15%는 시동 폐기 몫만 셀 때. 이 규칙만으로는 목표에 닿지 않는다", s: status("warn", "목표 미달") },
+    ].forEach(t => {
+      const c = h("div", box, null, "card kpi"); const l = h("div", c, null, "l"); h("span", l, t.l); if (t.s) l.appendChild(t.s);
+      const v = h("div", c, t.v, "v"); h("small", v, t.u); h("div", c, t.n, "n");
+    });
+    const maxR = 100;
+    table("pfmea", docs.pfmea.head, docs.pfmea.rows.map(r => {
+      const rp = document.createElement("span"); const bar = h("span", rp, null, "rpn"); bar.style.width = (r[5] / maxR * 60) + "px"; rp.append(String(r[5]));
+      const pr = r[6] === "높음" ? status("crit", "높음 (S≥8)") : r[6] === "보통" ? status("warn", "보통") : status("info", "낮음");
+      return [r[0], r[1], r[2], r[3], r[4], rp, pr];
+    }), { num: [2, 3, 4] });
+    $("pfmea-note").textContent = docs.pfmea.note;
+  }
+
+  // ================= CONTROL =================
+  table("charts", ["관리도", "종류", "보는 것", "한계", "Phase I 신호 배치"],
+    docs.charts.rows.map(r => [r[0], r[1], r[2], r[3], (M.phase1_signals[r[0]] || []).join(", ")]));
+  table("cplan", docs.control_plan.head, docs.control_plan.rows);
+  compChartFn(C);
+
+  // ================= VERIFY =================
+  {
+    const H = D.holdout;
+    $("v-scope").textContent = `뒤 기간 ${int(m.holdout_batches)}배치 · ${m.holdout_campaigns}캠페인 · 판정 기준과 코드를 먼저 커밋하고 1회 실행`;
+    const cards = [
+      ["H1", "예측 모델이 기준선보다 낫다", H.H1.pass ? "good" : "crit", H.H1.pass ? "통과" : "불통과", `MAE ${fmt(H.H1.mae_model, 3)}`,
+        `기준선 ${fmt(H.H1.mae_baseline, 3)} 대비 ${fmt(-H.H1.diff, 3)}%p 개선 (95% CI ${fmt(-H.H1.diff_ci[1], 3)} ~ ${fmt(-H.H1.diff_ci[0], 3)}). 개선 폭은 작다`],
+      ["H2", "개선 규칙의 효과 > 0", "na", "판정 불가", `${H.H2.comply} 대 ${H.H2.not}`,
+        `지킴 ${H.H2.comply} 대 안 지킴 ${H.H2.not}캠페인. 대조군이 사전 등록 최소(8)에 못 미쳤고, 설계 행렬 rank도 부족했다`],
+      ["H3", "관리도 신호율 ≤ 6.96%", H.H3.pass ? "good" : "crit", H.H3.pass ? "통과" : "불통과", `${fmt(H.H3.rate * 100)}%`,
+        `신호 ${H.H3.signals} / ${H.H3.batches}배치. 신호의 ${fmt(H.H3.traceable * 100, 0)}%는 분석 기간 범위 밖 성분이 하나 이상 있었다`],
+      ["H4", "90% 예측 구간 포함률", H.H4.pass ? "good" : "crit", H.H4.pass ? "통과" : "불통과", `${fmt(H.H4.coverage * 100, 1)}%`,
+        `95% CI ${fmt(H.H4.coverage_ci[0] * 100, 1)}~${fmt(H.H4.coverage_ci[1] * 100, 1)}%. 구간(±${fmt(H.H4.half_width)}%p)이 너무 넓었다`],
+    ];
+    const box = $("verdicts"); box.replaceChildren();
+    for (const [id, q, kind, lab, val, note] of cards) {
+      const c = h("div", box, null, "card kpi");
+      const l = h("div", c, null, "l"); h("span", l, `${id} · ${q}`); l.appendChild(status(kind, lab));
+      h("div", c, val, "v"); h("div", c, note, "n");
+    }
+    h3Chart(C);
+    const sigs = M.h3_signals.filter(s => sel(s.strength_mg + "mg"));
+    $("sig-n").textContent = `${sigs.length}건` + (S === "all" ? "" : ` (${S})`);
+    table("sig", ["배치", "함량", "캠페인", "손실 %", "z", "신호 관리도"],
+      (sigs.length ? sigs.map(s => [s.batch, s.strength_mg + "mg", s.campaign_id, fmt(s.loss), fmt(s.z), ["A", "B", "C", "D"].filter(c => s[c]).join(" ")]) : [["해당 함량의 신호 없음", "", "", "", "", ""]]), { num: [0, 3, 4] });
+    powChart(C);
+  }
+
+  // ================= ACTIONS =================
+  table("actions", ["#", "조치", "내용", "상태"], docs.actions.rows.map((r, i) => [i + 1, r[0], r[1], status(r[2] === "결정" ? "good" : "info", r[2])]));
+  kv("eightd", docs.eightd.rows);
+
+  const f = $("footer"); f.replaceChildren();
+  h("div", f, `데이터: ${m.source}. 원자료에 명시된 라이선스가 없어, 이 대시보드는 저장소에 공개된 요약 결과만 쓴다.`);
+  h("div", f, "모든 계산과 그림은 Python으로 했다. 숫자는 저장소 reports/의 결과 파일에서 scripts/build_dashboard.py로 뽑았고, 표의 출처 문서는 각 카드 오른쪽 위에 적었다.");
+  highlight(currentTab());
+}
+
+// =================== charts ===================
+function paretoChart(host, lg, tb, C) {
+  const wide = host === "ov-pareto";
+  const W = wide ? 740 : 560, H = wide ? 290 : 270, L = 42, R = 14, T = 16, B = 40;
+  const s = svg(host, W, H), g = el("g", {}, s);
+  const y = v => T + (H - T - B) * (1 - v / 100);
+  yAxis(g, L, W - R, y, [0, 25, 50, 75, 100], "%");
+  const n = D.pareto.length, band = (W - L - R) / n, bw = Math.min(56, band * 0.55);
+  const pts = [];
+  D.pareto.forEach((p, i) => {
+    const cx = L + band * i + band / 2, it = el("g", { class: "item" }, g);
+    vbar(it, cx - bw / 2, y(0), y(p.share), bw).setAttribute("fill", C.s1);
+    txt(it, cx, y(p.share) - 6, p.share + "%", { "text-anchor": "middle", class: "val" });
+    txt(it, cx, H - B + 16, p.label.replace(/\(.*\)/, ""), { "text-anchor": "middle" });
+    el("rect", { x: cx - band / 2, y: T, width: band, height: H - T - B, class: "hit" }, it);
+    hover(it, p.label, [{ text: `비중 ${p.share}%`, color: C.s1 }, { text: `누적 ${p.cum}%`, color: C.ink2 }, { text: `${int(p.tablets)}정` }]);
+    pts.push([cx, y(p.cum)]);
+  });
+  el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: C.ink2, "stroke-width": 2, "stroke-linejoin": "round", "pointer-events": "none" }, g);
+  pts.forEach(([cx, cy], i) => {
+    if (i === 0) return; // first cumulative point equals the first bar top
+    el("circle", { cx, cy, r: 4, fill: C.ink2, stroke: C.surface, "stroke-width": 2, "pointer-events": "none" }, g);
+    txt(g, cx, cy - 10, D.pareto[i].cum + "%", { "text-anchor": "middle", "pointer-events": "none" });
+  });
+  legend(lg, [{ label: "항목 비중", color: C.s1 }, { label: "누적 비중", color: C.ink2, kind: "line" }]);
+  table(tb, ["항목", "비중", "누적", "손실 정제"], D.pareto.map(p => [p.label, p.share + "%", p.cum + "%", int(p.tablets)]), { num: [1, 2, 3] });
+}
+
+function compChart(C) {
+  const comps = [["startup", "시동 폐기", C.s1], ["run_waste", "생산 중 폐기", C.s2], ["other_tableting", "미계측", C.s3], ["post_tableting", "타정 후", C.s4]];
+  const W = 560, H = 250, L = 50, R = 54, T = 6, B = 26;
+  const s = svg("comp", W, H), g = el("g", {}, s);
+  const max = 2.5, x = v => L + (W - L - R) * v / max;
+  for (const t of [0, 0.5, 1, 1.5, 2, 2.5]) {
+    el("line", { x1: x(t), x2: x(t), y1: T, y2: H - B, class: t === 0 ? "axis" : "gridline" }, g);
+    txt(g, x(t), H - B + 16, t + "%p", { "text-anchor": "middle" });
+  }
+  const band = (H - T - B) / D.strengths.length, bh = 24;
+  D.strengths.forEach((st, i) => {
+    const y0 = T + band * i + (band - bh) / 2, grp = el("g", sel(st.strength) ? {} : { class: "dimmed" }, g);
+    txt(grp, L - 8, y0 + bh / 2 + 4, st.strength, { "text-anchor": "end", class: "val" });
+    const vals = comps.map(([key]) => Math.max(0, st.components[key]));
+    const last = vals.reduce((li, v, j) => (v > 0 ? j : li), 0);
+    let acc = 0;
+    comps.forEach(([key, label, color], j) => {
+      const v = vals[j]; if (v <= 0) return;
+      const x0 = x(acc) + (j > 0 ? 1 : 0), x1 = x(acc + v) - (j < last ? 1 : 0);
+      const it = el("g", { class: "item" }, grp);
+      const mk = hbar(it, x0, x1, y0, bh, j === last); if (mk) mk.setAttribute("fill", color);
+      el("rect", { x: x0, y: y0 - 4, width: Math.max(6, x1 - x0), height: bh + 8, class: "hit" }, it);
+      hover(it, `${st.strength} · ${label}`, [{ text: `${fmt(st.components[key], 3)}%p`, color }, { text: `배치 평균 손실 ${fmt(st.mean_loss)}%` }]);
+      acc += v;
+    });
+    txt(grp, x(acc) + 6, y0 + bh / 2 + 4, fmt(st.mean_loss) + "%", { class: "val" });
+  });
+  legend("comp-lg", comps.map(([, label, color]) => ({ label, color })));
+  table("comp-t", ["함량", "배치", "시동 폐기", "생산 중", "미계측", "타정 후", "평균 손실"],
+    D.strengths.map(s => [s.strength, s.batches, ...comps.map(([key]) => fmt(s.components[key], 3)), fmt(s.mean_loss, 3)]), { num: [1, 2, 3, 4, 5, 6] });
+}
+
+function rulerChart(C) {
+  const W = 380, H = 200, L = 20, R = 20;
+  const s = svg("ruler", W, H), g = el("g", {}, s);
+  const x = v => L + (W - L - R) * (v - 1) / 5, yb = 70;
+  el("line", { x1: x(1), x2: x(6), y1: yb, y2: yb, class: "axis" }, g);
+  for (let v = 1; v <= 6; v++) {
+    el("line", { x1: x(v), x2: x(v), y1: yb - 5, y2: yb + 5, class: "axis" }, g);
+    txt(g, x(v), yb + 20, v + "σ", { "text-anchor": "middle", class: v === 6 ? "val" : "" });
+  }
+  const dp = { 1: "691,462", 2: "308,538", 3: "66,807", 4: "6,210", 5: "233", 6: "3.4" };
+  for (let v = 1; v <= 6; v++) txt(g, x(v), yb + 34, dp[v], { "text-anchor": "middle", "font-size": 10 });
+  txt(g, x(1), yb + 48, "DPMO", { "font-size": 10 });
+  const marks = [...D.strengths.map(s => ({ label: s.strength, v: s.sigma_level, dpmo: s.dpmo })), { label: "전체", v: D.kpi.sigma_level, dpmo: D.kpi.dpmo, all: true }];
+  marks.forEach((mk, i) => {
+    const on = mk.all ? S === "all" : S === mk.label, cy = yb - 14 - (i % 2) * 0;
+    const it = el("g", { class: "item" + (on || S === "all" ? "" : " dimmed") }, g);
+    el("circle", { cx: x(mk.v), cy: yb, r: mk.all ? 7 : 5, fill: mk.all ? C.s2 : C.s1, stroke: C.surface, "stroke-width": 2, class: "mark" }, it);
+    el("rect", { x: x(mk.v) - 7, y: yb - 12, width: 14, height: 24, class: "hit" }, it);
+    hover(it, `${mk.label} 시그마 수준`, [{ text: `${fmt(mk.v)}σ`, color: mk.all ? C.s2 : C.s1 }, { text: `DPMO ${int(mk.dpmo)}` }]);
+  });
+  const sel_ = S === "all" ? { label: "전체", v: D.kpi.sigma_level } : D.strengths.find(s => s.strength === S) && { label: S, v: D.strengths.find(s => s.strength === S).sigma_level };
+  txt(g, x(sel_.v), yb - 20, `${sel_.label} ${fmt(sel_.v)}σ`, { "text-anchor": "middle", class: "val" });
+  txt(g, x(D.kpi.sigma_level), 150, "목표를 달성해도 3.68σ · 기준선과 6σ의 결함률 차이 약 4,800배", { "text-anchor": "middle", "font-size": 11 });
+}
+
+function msaChart(C) {
+  const rows = Object.entries(D.measured.msa).map(([s, v]) => ({ s, v: v * 100 }));
+  const W = 560, H = 190, L = 50, R = 70, T = 22, B = 26;
+  const sv = svg("msa", W, H), g = el("g", {}, sv);
+  const max = 50, x = v => L + (W - L - R) * v / max;
+  const zones = [[0, 10, "적합 < 10%"], [10, 30, "조건부 10~30%"], [30, 50, "부적합 > 30%"]];
+  zones.forEach(([a, b, lab], i) => {
+    el("rect", { x: x(a), y: T, width: x(b) - x(a), height: H - T - B, fill: i === 1 ? "var(--surface-2)" : i === 2 ? "var(--side-active)" : "transparent" }, g);
+    txt(g, (x(a) + x(b)) / 2, T - 7, lab, { "text-anchor": "middle", "font-size": 11 });
+  });
+  for (const t of [0, 10, 20, 30, 40, 50]) { el("line", { x1: x(t), x2: x(t), y1: T, y2: H - B, class: t === 0 ? "axis" : "gridline" }, g); txt(g, x(t), H - B + 16, t + "%", { "text-anchor": "middle" }); }
+  const band = (H - T - B) / rows.length, bh = 18;
+  rows.forEach((r, i) => {
+    const y0 = T + band * i + (band - bh) / 2, it = el("g", { class: "item" + (sel(r.s) ? "" : " dimmed") }, g);
+    txt(it, L - 8, y0 + bh / 2 + 4, r.s, { "text-anchor": "end", class: "val" });
+    hbar(it, x(0), x(r.v), y0, bh).setAttribute("fill", C.s1);
+    const verdict = r.v < 10 ? "적합" : r.v <= 30 ? "조건부" : "부적합";
+    txt(it, x(r.v) + 6, y0 + bh / 2 + 4, `${fmt(r.v, 1)}% · ${verdict}`, { class: "val" });
+    el("rect", { x: L, y: y0 - 4, width: W - L - R, height: bh + 8, class: "hit" }, it);
+    hover(it, `${r.s} %GRR 유사치`, [{ text: `${fmt(r.v, 1)}% (${verdict})`, color: C.s1 }]);
+  });
+  const ya = D.measured.yield_agreement;
+  $("msa-note").textContent = `두 기록이 1%p 안에서 일치한 배치 ${fmt(ya.within_1pp * 100, 1)}%, 5%p 넘게 다른 배치 ${ya.abs_gt_5pp}개(16개는 시계열 누락, 1개는 배치 82). 0.1%p 수준의 개선은 이 측정 체계로 가려내기 어렵다는 경고로 끝까지 안고 갔다.`;
+}
+
+function firstChart(C) {
+  const rows = [...D.strengths.map(s => ({ label: s.strength, v: s.first_effect, ci: s.first_ci })), { label: "전체", v: D.kpi.first_effect, ci: D.kpi.first_ci, all: true }];
+  const W = 380, H = 230, L = 44, R = 44, T = 6, B = 26;
+  const s = svg("first", W, H), g = el("g", {}, s);
+  const x = v => L + (W - L - R) * v / 3;
+  for (const t of [0, 1, 2, 3]) { el("line", { x1: x(t), x2: x(t), y1: T, y2: H - B, class: t === 0 ? "axis" : "gridline" }, g); txt(g, x(t), H - B + 16, (t ? "+" : "") + t + "%p", { "text-anchor": "middle" }); }
+  const band = (H - T - B) / rows.length;
+  rows.forEach((r, i) => {
+    const cy = T + band * i + band / 2, color = r.all ? C.s2 : C.s1;
+    const on = r.all ? true : sel(r.label);
+    const it = el("g", { class: "item" + (on ? "" : " dimmed") }, g);
+    txt(it, L - 8, cy + 4, r.label, { "text-anchor": "end", class: "val" });
+    el("line", { x1: x(r.ci[0]), x2: x(r.ci[1]), y1: cy, y2: cy, stroke: color, "stroke-width": 2, "stroke-linecap": "round" }, it);
+    el("circle", { cx: x(r.v), cy, r: 6, fill: color, stroke: C.surface, "stroke-width": 2, class: "mark" }, it);
+    txt(it, x(r.ci[1]) + 6, cy + 4, "+" + fmt(r.v));
+    el("rect", { x: L, y: cy - band / 2, width: W - L - R, height: band, class: "hit" }, it);
+    hover(it, `${r.label} 첫 배치 효과`, [{ text: `+${fmt(r.v, 3)}%p`, color }, { text: `95% CI ${fmt(r.ci[0])} ~ ${fmt(r.ci[1])}` }]);
+  });
+  table("first-t", ["함량", "효과 %p", "95% 하한", "95% 상한"], rows.map(r => [r.label, fmt(r.v, 3), fmt(r.ci[0], 3), fmt(r.ci[1], 3)]), { num: [1, 2, 3] });
+}
+
+function posChart(C) {
+  const W = 560, H = 240, L = 40, R = 12, T = 22, B = 38;
+  const s = svg("pos", W, H), g = el("g", {}, s);
+  const y = v => T + (H - T - B) * (1 - v / 3);
+  yAxis(g, L, W - R, y, [0, 1, 2, 3], "%");
+  const band = (W - L - R) / D.position.length, bw = 24;
+  D.position.forEach((p, i) => {
+    const cx = L + band * i + band / 2, color = i === 0 ? C.s2 : C.s1, it = el("g", { class: "item" }, g);
+    vbar(it, cx - bw / 2, y(0), y(p.loss), bw).setAttribute("fill", color);
+    txt(it, cx, y(p.loss) - 6, fmt(p.loss), { "text-anchor": "middle", class: "val" });
+    txt(it, cx, H - B + 15, p.pos + "번째", { "text-anchor": "middle" });
+    txt(it, cx, H - B + 29, "n=" + p.n, { "text-anchor": "middle", "font-size": 10.5 });
+    el("rect", { x: cx - band / 2, y: T, width: band, height: H - T - B, class: "hit" }, it);
+    hover(it, `캠페인 안 ${p.pos}번째 배치`, [{ text: `평균 손실 ${fmt(p.loss, 3)}%`, color }, { text: `${p.n}배치` }]);
+  });
+  legend("pos-lg", [{ label: "첫 배치", color: C.s2 }, { label: "나머지 순서", color: C.s1 }]);
+  table("pos-t", ["순서", "평균 손실 %", "배치 수"], D.position.map(p => [p.pos, fmt(p.loss, 3), p.n]), { num: [1, 2] });
+}
+
+function lenChart(C) {
+  const groups = [...new Set(D.len_first.map(d => d.len))];
+  const W = 560, H = 240, L = 40, R = 12, T = 10, B = 30;
+  const s = svg("len", W, H), g = el("g", {}, s);
+  const y = v => T + (H - T - B) * (1 - v / 3.5);
+  yAxis(g, L, W - R, y, [0, 1, 2, 3], "%");
+  const band = (W - L - R) / groups.length;
+  groups.forEach((gr, i) => {
+    const cx = L + band * i + band / 2;
+    txt(g, cx, H - B + 17, `${gr}배치`, { "text-anchor": "middle" });
+    for (const d of D.len_first.filter(d => d.len === gr)) {
+      const dx = d.first ? -10 : 10, color = d.first ? C.s2 : C.s1, it = el("g", { class: "item" }, g);
+      el("line", { x1: cx + dx, x2: cx + dx, y1: y(d.q1), y2: y(Math.min(3.5, d.q3)), stroke: color, "stroke-width": 2, "stroke-linecap": "round" }, it);
+      el("circle", { cx: cx + dx, cy: y(d.median), r: 5.5, fill: color, stroke: C.surface, "stroke-width": 2, class: "mark" }, it);
+      el("rect", { x: cx + dx - 10, y: T, width: 20, height: H - T - B, class: "hit" }, it);
+      hover(it, `캠페인 ${gr}배치 · ${d.first ? "첫 배치" : "나머지"}`, [{ text: `중앙값 ${fmt(d.median)}%`, color }, { text: `사분위 ${fmt(d.q1)} ~ ${fmt(d.q3)}%` }, { text: `${d.n}배치` }]);
+    }
+  });
+  legend("len-lg", [{ label: "첫 배치", color: C.s2 }, { label: "나머지 배치", color: C.s1 }]);
+  table("len-t", ["캠페인 길이", "구분", "중앙값 %", "Q1", "Q3", "배치 수"], D.len_first.map(d => [d.len, d.first ? "첫 배치" : "나머지", fmt(d.median), fmt(d.q1), fmt(d.q3), d.n]), { num: [2, 3, 4, 5] });
+}
+
+function compChartFn(C) {
+  const r3 = D.measured.compliance.rolling3, mo = D.measured.compliance.monthly;
+  const keys = Object.keys(mo).sort();
+  const W = 560, H = 240, L = 40, R = 64, T = 12, B = 34;
+  const s = svg("cmp", W, H), g = el("g", {}, s);
+  const y = v => T + (H - T - B) * (1 - (v - 40) / 60);
+  yAxis(g, L, W - R, y, [40, 60, 80, 100], "%");
+  const x = i => L + (W - L - R) * i / (keys.length - 1);
+  for (const [lv, lab] of [[80, "경고 80%"], [70, "조치 70%"]]) {
+    el("line", { x1: L, x2: W - R, y1: y(lv), y2: y(lv), stroke: lv === 70 ? css("--crit") : css("--warn"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }, g);
+    txt(g, W - R + 6, y(lv) + 4, lab);
+  }
+  keys.forEach((k, i) => { if (i % 2 === 0) txt(g, x(i), H - B + 16, k.slice(2, 4) + "." + k.slice(4), { "text-anchor": "middle", "font-size": 10.5 }); });
+  keys.forEach((k, i) => el("circle", { cx: x(i), cy: y(mo[k] * 100), r: 3, fill: C.muted }, g));
+  const pts = keys.map((k, i) => r3[k] !== undefined ? [x(i), y(r3[k] * 100)] : null).filter(Boolean);
+  el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: C.s1, "stroke-width": 2, "stroke-linejoin": "round" }, g);
+  keys.forEach((k, i) => {
+    if (r3[k] !== undefined) el("circle", { cx: x(i), cy: y(r3[k] * 100), r: 3.5, fill: C.s1, stroke: C.surface, "stroke-width": 2 }, g);
+    const it = el("g", { class: "item" }, g);
+    el("rect", { x: x(i) - (W - L - R) / keys.length / 2, y: T, width: (W - L - R) / keys.length, height: H - T - B, class: "hit" }, it);
+    hover(it, `${k.slice(0, 4)}-${k.slice(4)}`, [r3[k] !== undefined ? { text: `3개월 이동 ${fmt(r3[k] * 100, 1)}%`, color: C.s1 } : { text: "3개월 이동 없음 (시작 구간)" }, { text: `월별 ${fmt(mo[k] * 100, 1)}%`, color: C.muted }]);
+  });
+  legend("cmp-lg", [{ label: "3개월 이동", color: C.s1, kind: "line" }, { label: "월별", color: C.muted }, { label: "경고 · 조치 기준", color: css("--warn"), kind: "dash" }]);
+  table("cmp-t", ["월", "월별 %", "3개월 이동 %"], keys.map(k => [k, fmt(mo[k] * 100, 1), r3[k] !== undefined ? fmt(r3[k] * 100, 1) : "-"]), { num: [1, 2] });
+}
+
+function h3Chart(C) {
+  const H_ = D.holdout.H3, rc = D.measured.h3_by_chart;
+  const rows = [{ k: "하나라도", v: H_.rate * 100, all: true }, ...["A", "B", "C", "D"].map(c => ({ k: "관리도 " + c, v: rc[c] * 100 }))];
+  const W = 560, H = 210, L = 70, R = 60, T = 8, B = 26;
+  const s = svg("h3", W, H), g = el("g", {}, s);
+  const x = v => L + (W - L - R) * v / 8;
+  for (const t of [0, 2, 4, 6, 8]) { el("line", { x1: x(t), x2: x(t), y1: T, y2: H - B, class: t === 0 ? "axis" : "gridline" }, g); txt(g, x(t), H - B + 16, t + "%", { "text-anchor": "middle" }); }
+  el("line", { x1: x(H_.threshold * 100), x2: x(H_.threshold * 100), y1: T, y2: H - B, stroke: css("--crit"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }, g);
+  txt(g, x(H_.threshold * 100) + 4, H - B - 4, "기준 " + fmt(H_.threshold * 100) + "%");
+  const band = (H - T - B) / rows.length, bh = 18;
+  rows.forEach((r, i) => {
+    const y0 = T + band * i + (band - bh) / 2, color = r.all ? C.s2 : C.s1, it = el("g", { class: "item" }, g);
+    txt(it, L - 8, y0 + bh / 2 + 4, r.k, { "text-anchor": "end", class: "val" });
+    hbar(it, x(0), x(r.v), y0, bh).setAttribute("fill", color);
+    txt(it, x(r.v) + 6, y0 + bh / 2 + 4, fmt(r.v) + "%", { class: "val" });
+    el("rect", { x: L, y: y0 - 4, width: W - L - R, height: bh + 8, class: "hit" }, it);
+    hover(it, r.k, [{ text: `신호율 ${fmt(r.v)}%`, color }]);
+  });
+  table("h3-t", ["관리도", "신호율 %"], rows.map(r => [r.k, fmt(r.v)]), { num: [1] });
+}
+
+function powChart(C) {
+  const series = [["-0.82", "−0.82%p (분석 기간 추정)", C.s1], ["-0.6", "−0.60%p", C.s2], ["-0.44", "−0.44%p (CI 끝)", C.s3], ["-0.3", "−0.30%p", C.s4]];
+  const ns = Object.keys(D.power.grid["-0.82"]).map(Number).sort((a, b) => a - b);
+  const W = 1100, H = 280, L = 44, R = 140, T = 12, B = 40;
+  const s = svg("pow", W, H), g = el("g", {}, s);
+  const y = v => T + (H - T - B) * (1 - v);
+  const x = n => L + (W - L - R) * (Math.log2(n) - Math.log2(ns[0])) / (Math.log2(ns[ns.length - 1]) - Math.log2(ns[0]));
+  yAxis(g, L, W - R, y, [0, 0.2, 0.4, 0.6, 0.8, 1].map(v => v), "");
+  g.querySelectorAll("text").forEach(t => { t.textContent = Math.round(Number(t.textContent) * 100) + "%"; });
+  el("line", { x1: L, x2: W - R, y1: y(0.8), y2: y(0.8), stroke: C.ink2, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, g);
+  ns.forEach(n => txt(g, x(n), H - B + 17, n, { "text-anchor": "middle" }));
+  txt(g, (L + W - R) / 2, H - 4, "짧은 캠페인 수 (로그 눈금, 지킴 캠페인 50개와 비교)", { "text-anchor": "middle" });
+  const ends = [];
+  for (const [d, label, color] of series) {
+    const pts = ns.map(n => [x(n), y(D.power.grid[d][String(n)])]);
+    el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }, g);
+    pts.forEach(p => el("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color, stroke: C.surface, "stroke-width": 2 }, g));
+    ends.push({ y: pts[pts.length - 1][1], label: label.replace(/ \(.*\)/, ""), color });
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  ends.forEach(e => { const t = txt(g, W - R + 10, e.y + 4, e.label); t.setAttribute("fill", e.color); t.setAttribute("font-weight", "600"); });
+  ns.forEach((n, i) => {
+    const x0 = i === 0 ? L : (x(ns[i - 1]) + x(n)) / 2, x1 = i === ns.length - 1 ? W - R : (x(n) + x(ns[i + 1])) / 2;
+    const it = el("g", { class: "item" }, g);
+    el("rect", { x: x0, y: T, width: x1 - x0, height: H - T - B, class: "hit" }, it);
+    hover(it, `짧은 캠페인 ${n}개`, series.map(([d, label, color]) => ({ text: `${fmt(D.power.grid[d][String(n)] * 100, 0)}% · 효과 ${label}`, color })));
+  });
+  legend("pow-lg", [...series.map(([, label, color]) => ({ label: "효과 " + label, color, kind: "line" })), { label: "목표 검정력 80%", color: C.ink2, kind: "dash" }]);
+  table("pow-t", ["짧은 캠페인 수", ...series.map(s => "효과 " + s[1])], ns.map(n => [n, ...series.map(([d]) => fmt(D.power.grid[d][String(n)] * 100, 1) + "%")]), { num: [0, 1, 2, 3, 4] });
+  const P = D.power;
+  $("pow-foot").textContent = "80%에 닿으려면 효과 −0.82%p에서 짧은 캠페인 17~24개(격자에서 16개는 72%, 24개는 87%), −0.44%p에서 96~128개가 필요하다. " +
+    `홀드아웃 기간 발생 속도(월 ${fmt(P.short_per_month.holdout, 2)}개)로는 추정 효과 기준 최대 13년이 걸린다. 규칙은 비용이 거의 없어 결과와 상관없이 유지하므로, 검증 자원은 시동 폐기 DOE에 쓴다.`;
+}
+</script>
+</body>
+</html>

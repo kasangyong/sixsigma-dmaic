@@ -8,6 +8,8 @@
 
 **[최종 보고서](docs/final-report.md)**에 전체 흐름과 숫자가 있습니다.
 
+**[분석 대시보드](https://kasangyong.github.io/sixsigma-dmaic/)**에서 DMAIC 단계별 결과를 함량별로 걸러 볼 수 있습니다. 숫자는 `reports/`의 결과 파일에서 `scripts/build_dashboard.py`로 뽑습니다.
+
 | 항목 | 결과 |
 |---|---|
 | 기준선 → 목표 | 수율 손실 1.62% → 1.48% (함량 표준화) |
