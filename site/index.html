@@ -48,6 +48,19 @@ button, select { font: inherit; }
   border-radius: 6px; height: 30px; padding: 0 10px; cursor: pointer; }
 .ctrl select option { color: #191919; }
 .ctrl a { color: var(--bar-ink); font-size: 12.5px; text-decoration: none; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 5px 10px; }
+.ctrl a.primary { background: #257de0; border-color: #257de0; color: #fff; font-weight: 600; }
+.ctrl a.primary:hover { background: #1f6fca; }
+.side h4.rep { margin-top: 14px; }
+.side a.doc .ph { background: #257de0; color: #fff; border-color: #257de0; }
+.reports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+@media (max-width: 900px) { .reports { grid-template-columns: 1fr; } }
+.rep-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line);
+  border-left: 4px solid var(--s1); border-radius: 6px; text-decoration: none; color: var(--ink); box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.rep-card:hover { border-color: var(--s1); background: var(--side-active); }
+.rep-card .ic { width: 36px; height: 36px; border-radius: 6px; background: var(--side-active); color: var(--s1); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+.rep-card b { display: block; font-size: 14px; }
+.rep-card small { color: var(--ink-2); font-size: 12px; }
+.rep-card .go { margin-left: auto; color: var(--s1); font-weight: 700; white-space: nowrap; font-size: 13px; }
 @media (max-width: 900px) { .crumb, .chip, .ctrl label { display: none; } }
 
 /* ---------- layout ---------- */
@@ -199,6 +212,8 @@ footer { margin-top: 20px; font-size: 12px; color: var(--ink-3); }
     </select>
     <button id="theme" type="button" aria-label="화면 테마 전환">다크</button>
     <button id="print" type="button">인쇄</button>
+    <a class="primary" href="8d.html">8D 보고서</a>
+    <a href="https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/final-report.md">최종 보고서</a>
     <a href="https://github.com/kasangyong/sixsigma-dmaic">GitHub</a>
   </div>
 </header>
@@ -216,6 +231,9 @@ footer { margin-top: 20px; font-size: 12px; color: var(--ink-3); }
     <h4>검증 · 후속</h4>
     <a href="#verify" data-tab="verify"><span class="ph">V</span>홀드아웃 검증</a>
     <a href="#actions" data-tab="actions"><span class="ph">→</span>후속 조치 · 8D</a>
+    <h4 class="rep">보고서</h4>
+    <a class="doc" href="8d.html"><span class="ph">8D</span>8D 보고서 ↗</a>
+    <a class="doc" href="https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/final-report.md"><span class="ph">R</span>DMAIC 최종 보고서 ↗</a>
     <div class="info" id="info"></div>
   </nav>
 
@@ -225,6 +243,11 @@ footer { margin-top: 20px; font-size: 12px; color: var(--ink-3); }
     <!-- ================= OVERVIEW ================= -->
     <section class="panel" id="p-overview" aria-labelledby="t-overview">
       <div class="ptitle"><h1 id="t-overview">프로젝트 개요</h1><span class="q" id="ov-scope"></span></div>
+      <div class="reports">
+        <a class="rep-card" href="8d.html"><span class="ic">8D</span><span><b>8D 보고서</b><small>DMAIC 결과를 8D 양식으로 · A4 3쪽, PDF 저장</small></span><span class="go">열기 →</span></a>
+        <a class="rep-card" href="https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/final-report.md"><span class="ic">R</span><span><b>DMAIC 최종 보고서</b><small>전체 흐름, 숫자, 틀린 것과 고친 것</small></span><span class="go">열기 →</span></a>
+        <a class="rep-card" href="https://kasangyong.github.io/posts/sixsigma-dmaic/"><span class="ic">B</span><span><b>블로그 글</b><small>소개 영상과 함께 읽는 요약</small></span><span class="go">열기 →</span></a>
+      </div>
       <div class="grid c5" id="kpis"></div>
       <div class="grid c21">
         <div class="card"><div class="hd"><h3>Y = f(X): 확인된 원인 구조</h3><span class="src">Analyze 3절</span></div>
