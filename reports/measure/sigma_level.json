@@ -1,0 +1,65 @@
+{
+  "definition": "opportunity = one tablet planned; defect = one tablet lost; 1.5 shift added for short-term",
+  "by_strength": [
+    {
+      "strength_mg": 5,
+      "batches": 226,
+      "tablets": 123600000.0,
+      "lost_tablets": 2719771.2000000016,
+      "loss_pct": 2.200462135922331,
+      "dpmo": 22004.621359223314,
+      "z_long_term": 2.014002769519593,
+      "sigma_level_short_term": 3.514002769519593
+    },
+    {
+      "strength_mg": 10,
+      "batches": 122,
+      "tablets": 235200000.0,
+      "lost_tablets": 2921280.000000001,
+      "loss_pct": 1.242040816326531,
+      "dpmo": 12420.40816326531,
+      "z_long_term": 2.2438692317828317,
+      "sigma_level_short_term": 3.7438692317828317
+    },
+    {
+      "strength_mg": 20,
+      "batches": 208,
+      "tablets": 201600000.0,
+      "lost_tablets": 3265860.0,
+      "loss_pct": 1.619970238095238,
+      "dpmo": 16199.70238095238,
+      "z_long_term": 2.139447978723232,
+      "sigma_level_short_term": 3.639447978723232
+    },
+    {
+      "strength_mg": 40,
+      "batches": 65,
+      "tablets": 60126000.0,
+      "lost_tablets": 1134147.2999999998,
+      "loss_pct": 1.886284302963776,
+      "dpmo": 18862.84302963776,
+      "z_long_term": 2.077822767209446,
+      "sigma_level_short_term": 3.577822767209446
+    },
+    {
+      "strength_mg": "all",
+      "batches": 621,
+      "tablets": 620526000.0,
+      "lost_tablets": 10041058.5,
+      "loss_pct": 1.6181527446069945,
+      "dpmo": 16181.527446069946,
+      "z_long_term": 2.139897454341536,
+      "sigma_level_short_term": 3.639897454341536
+    }
+  ],
+  "goal_standardised": {
+    "loss_pct": 1.4750656298043918,
+    "dpmo": 14750.65629804392,
+    "z_long_term": 2.1767220431035037,
+    "sigma_level_short_term": 3.6767220431035037
+  },
+  "six_sigma_reference": {
+    "dpmo": 3.4,
+    "loss_pct": 0.00034
+  }
+}

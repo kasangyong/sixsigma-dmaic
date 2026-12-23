@@ -4,7 +4,8 @@
 
 Writes reports/figures/mtb_*.png:
   1 I-MR chart of batch loss (20 mg) with tests 1, 2, 5, 6
-  2 process capability report of average dissolution (20 mg); the specification is NOT public, LSL is assumed
+  2 process capability report of minimum dissolution of 6 tablets (20 mg) against the stage-1 limit Q+5;
+    the specification is NOT public, Q = 75 is assumed (Measure section 7)
   3 Pareto chart of lost tablets by loss component, with the count / percent / cumulative table
   4 boxplot of batch loss by position in the campaign
   5 main effects plot for batch loss
@@ -141,12 +142,12 @@ def imr_chart(x: np.ndarray, head: str, ylab: str, name: str, extra: str) -> Non
 
 
 # ------------------------------------------------------------------ 2 capability
-LSL = 80.0  # assumed; the dataset does not publish specifications
+LSL = 80.0  # stage-1 limit Q+5 with Q = 75 assumed; the dataset does not publish specifications
 
 
 def capability(f: pd.DataFrame) -> None:
-    g = f[(f["strength_mg"] == 20) & f["dissolution_av"].notna()].sort_values(["start_ym", "batch"])
-    x = g["dissolution_av"].to_numpy()
+    g = f[(f["strength_mg"] == 20) & f["dissolution_min"].notna()].sort_values(["start_ym", "batch"])
+    x = g["dissolution_min"].to_numpy()
     n, mean = len(x), x.mean()
     s_within = np.abs(np.diff(x)).mean() / 1.128
     s_overall = x.std(ddof=1)
@@ -166,11 +167,11 @@ def capability(f: pd.DataFrame) -> None:
     ax.plot(xs, norm.pdf(xs, mean, s_within), color=RED, lw=1.6, label="군내")
     ax.plot(xs, norm.pdf(xs, mean, s_overall), color=INK, lw=1.4, ls="--", label="전체")
     ax.axvline(LSL, color=RED, lw=1.2, ls=(0, (6, 3)))
-    ax.text(LSL, ax.get_ylim()[1] * 0.98, " LSL (가정)", color=RED, fontsize=8.5, va="top")
+    ax.text(LSL, ax.get_ylim()[1] * 0.98, "LSL = Q+5 (Q=75 가정) ", color=RED, fontsize=8.5, va="top", ha="right")
     ax.set_xlim(lo, hi)
     ax.set_yticks([])
-    ax.set_xlabel("용출률 평균 (%)")
-    ax.legend(loc="upper left", title="", fontsize=8)
+    ax.set_xlabel("용출률: 정제 6개 중 최솟값 (%)")
+    ax.legend(loc="upper right", title="", fontsize=8)
 
     t = fig.add_subplot(gs[1])
     t.axis("off")
@@ -193,11 +194,14 @@ def capability(f: pd.DataFrame) -> None:
             y -= 0.045
         y -= 0.03
     t.add_patch(plt.Rectangle((0, y + 0.01), 1, 1.02 - y, transform=t.transAxes, fill=False, ec="#999999", lw=0.8))
-    title(fig, "용출률 평균의 공정 능력 보고서: 20mg", y=1.0)
-    fig.text(0.5, 0.935, f"Cpk {cpk:.2f}, Ppk {ppk:.2f}: 가정한 하한 {LSL:g}%에 대해 여유가 크다. "
-                         "단, 규격은 공개되지 않아 가정값이다", ha="center", fontsize=8.5, color=INK)
+    title(fig, "용출률(6개 중 최솟값)의 공정 능력 보고서: 20mg", y=1.0)
+    verdict = "여유가 작다" if ppk < 1.0 else ("여유가 빠듯하다" if ppk < 1.33 else "여유가 있다")
+    fig.text(0.5, 0.935, f"Cpk {cpk:.2f}, Ppk {ppk:.2f}: 1단계 판정 하한 Q+5에 대해 {verdict}. "
+                         "규격은 공개되지 않아 Q = 75를 가정했다", ha="center", fontsize=8.5, color=INK)
     save(fig, "2_capability_dissolution",
-         f"LSL {LSL:g}%는 가정값이다(데이터에 규격 없음). 군내 표준편차 = M̄R / 1.128 (부분군 크기 1)")
+         f"LSL {LSL:g}% = Q+5, Q = 75는 가정값이다(데이터에 규격 없음). "
+         "최솟값의 분포라 개별 정제 기준 1.33과 바로 비교하지 않는다. "
+         "군내 표준편차 = M̄R / 1.128 (부분군 크기 1)")
 
 
 # ------------------------------------------------------------------ 3 Pareto
