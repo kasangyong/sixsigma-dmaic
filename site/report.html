@@ -111,7 +111,7 @@ function slug(s, i) { return "s" + i + "-" + s.replace(/[^\w가-힣]+/g, "-").re
 fetch("final-report.md").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(md => {
   const box = document.getElementById("content");
   // ranges like 21~43% must not become strikethrough; also, CommonMark does not close **bold** when punctuation is followed by Hangul (e.g. **36%**다); pre-mark those spans
-  const fixed = md.split(/(```[\s\S]*?```)/).map((part, i) => i % 2 ? part : part.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>").replace(/~/g, "&#126;")).join("");
+  const fixed = md.split(/(```[\s\S]*?```)/).map((part, i) => i % 2 ? part : part.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>").replace(/\\?~/g, "&#126;")).join("");
   box.innerHTML = marked.parse(fixed);
 
   // links: the 8D report opens the in-site page; other docs open on GitHub
