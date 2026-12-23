@@ -131,5 +131,6 @@ pytest
 | [변수 사전](design/appendix-a-variables.md) | 91개 변수의 시점, 조작 가능 여부, 역할 |
 | [Define](phases/define.md) · [Measure](phases/measure.md) · [Analyze](phases/analyze.md) · [Improve](phases/improve.md) · [Control](phases/control.md) | 단계별 결과와 수정 기록 |
 | [8D 배치 82](8d/8d-batch-82.md) | 특수 원인 조사 |
+| [8D 보고서: DMAIC 결과 정리](8d/8d-dmaic-yield-loss.md) | 이 과제 전체를 8D 양식으로 옮긴 것 ([인쇄용](https://kasangyong.github.io/sixsigma-dmaic/8d.html)) |
 | [잠금 해제 기록](phases/holdout_unlock.md) · [홀드아웃 결과](phases/holdout.md) | 검증 |
 | [검정력 분석](phases/power.md) | 주 규칙 재검증에 필요한 캠페인 수와 기간 |

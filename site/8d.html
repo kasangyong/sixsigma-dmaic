@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<title>8D-2026-002 · 캠페인 첫 배치의 타정 수율 손실</title>
+<meta name="description" content="6시그마 DMAIC 결과를 8D 양식으로 정리한 보고서">
+<style>
+:root { --ink: #191919; --ink-2: #555b63; --ink-3: #8a9099; --line: #c9ced6; --line-2: #e3e6ea; --head: #13233f; --fill: #f3f5f8;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --blue: #257de0; --orange: #f47230; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #e9ecf0; color: var(--ink); font: 10.5pt/1.55 "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  letter-spacing: -0.01em; font-feature-settings: "tnum"; -webkit-font-smoothing: antialiased; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--head); color: #e9eef6; display: flex; gap: 10px; align-items: center; padding: 8px 16px; font-size: 13px; }
+.bar a, .bar button { color: #e9eef6; text-decoration: none; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); border-radius: 5px; padding: 5px 10px; font: inherit; cursor: pointer; }
+.bar span { flex: 1; color: #9fb0c8; }
+.sheet { width: 210mm; min-height: 297mm; margin: 18px auto; background: #fff; padding: 14mm 14mm 16mm; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+@media (max-width: 860px) { .sheet { width: auto; min-height: 0; margin: 0; padding: 18px; box-shadow: none; } }
+
+/* header */
+.doc-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; border-bottom: 2.5px solid var(--head); padding-bottom: 8px; }
+.doc-head .kind { font-size: 9pt; font-weight: 700; color: var(--blue); letter-spacing: .06em; }
+.doc-head h1 { font-size: 17pt; margin: 2px 0 0; letter-spacing: -0.03em; }
+.doc-no { text-align: right; font-size: 9pt; color: var(--ink-2); }
+.doc-no b { display: block; font-size: 13pt; color: var(--ink); letter-spacing: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+th, td { border: 1px solid var(--line); padding: 4px 7px; vertical-align: top; text-align: left; }
+th { background: var(--fill); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+td.num, th.num { text-align: right; }
+.meta { margin-top: 10px; }
+.meta th { width: 15%; }
+.meta td { width: 35%; }
+
+/* status strip */
+.strip { display: grid; grid-template-columns: repeat(8, 1fr); margin-top: 10px; border: 1px solid var(--line); }
+.strip div { padding: 5px 6px; border-right: 1px solid var(--line); font-size: 8.5pt; text-align: center; }
+.strip div:last-child { border-right: 0; }
+.strip b { display: block; font-size: 10pt; }
+.strip i { font-style: normal; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.strip i::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.s-done { --c: var(--good); } .s-part { --c: var(--warn); } .s-open { --c: var(--crit); } .s-na { --c: var(--ink-3); }
+
+.notice { margin-top: 10px; font-size: 9pt; color: var(--ink-2); border-left: 3px solid var(--line); padding: 4px 10px; background: #fafbfc; }
+
+/* sections */
+section { margin-top: 11px; break-inside: avoid-page; }
+section > h2 { display: flex; align-items: center; gap: 8px; font-size: 11.5pt; margin: 0 0 6px; padding: 5px 8px; background: var(--head); color: #fff; letter-spacing: -0.02em; }
+section > h2 .d { background: #fff; color: var(--head); border-radius: 3px; padding: 0 6px; font-size: 10pt; }
+section > h2 .st { margin-left: auto; font-size: 8.5pt; font-weight: 500; color: #c9d4e4; }
+h3 { font-size: 10pt; margin: 10px 0 4px; }
+p { margin: 4px 0; }
+ul, ol { margin: 4px 0; padding-left: 18px; }
+li { margin: 2px 0; }
+.lead { font-weight: 600; }
+.as { color: var(--ink-3); font-size: 8.5pt; white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: start; }
+.fig { border: 1px solid var(--line-2); padding: 6px 8px; }
+.fig .cap { font-size: 8.5pt; color: var(--ink-2); margin-top: 2px; }
+svg text { font-family: inherit; font-size: 9px; fill: var(--ink-2); }
+svg .v { fill: var(--ink); font-weight: 600; }
+.verdict { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+.verdict::before { content: attr(data-i); width: 13px; height: 13px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 8px; color: #fff; background: var(--c); }
+.v-good { --c: var(--good); color: #006c10; } .v-na { --c: var(--warn); color: var(--ink); } .v-na::before { color: #191919; } .v-crit { --c: var(--crit); color: var(--crit); }
+
+/* sign-off */
+.sign { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--line); }
+.sign div { border-right: 1px solid var(--line); }
+.sign div:last-child { border-right: 0; }
+.sign b { display: block; background: var(--fill); font-size: 9pt; padding: 3px 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.sign span { display: block; padding: 22px 8px 6px; font-size: 9pt; color: var(--ink-3); }
+.foot { margin-top: 10px; font-size: 8pt; color: var(--ink-3); display: flex; justify-content: space-between; gap: 12px; }
+
+@page { size: A4; margin: 11mm 12mm; }
+@media print {
+  body { background: #fff; }
+  .bar { display: none; }
+  .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  section > h2, th, .strip, .strip i, .verdict, .sign b { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./#actions">← 대시보드</a>
+  <span>8D 보고서 · DMAIC 결과 정리</span>
+  <a href="https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/8d/8d-dmaic-yield-loss.md">원문 (Markdown)</a>
+  <button type="button" onclick="print()">인쇄 / PDF</button>
+</div>
+
+<article class="sheet">
+  <header class="doc-head">
+    <div>
+      <div class="kind">8D PROBLEM SOLVING REPORT</div>
+      <h1>캠페인 첫 배치의 타정 수율 손실</h1>
+    </div>
+    <div class="doc-no">문서번호<b>8D-2026-002</b>Rev. 0 · 2026-12-23</div>
+  </header>
+
+  <table class="meta">
+    <tr><th>제품</th><td>정제 1개 제품군, 4개 함량 (5/10/20/40mg)</td><th>공정</th><td>타정 (시동 → 생산)</td></tr>
+    <tr><th>문제 유형</th><td>만성 수율 손실 (내부)</td><th>발단</th><td>6시그마 DMAIC 과제 결과</td></tr>
+    <tr><th>조사 기간</th><td>2018-11 ~ 2020-03 (621배치)</td><th>검증 기간</th><td>그 뒤 384배치 (홀드아웃)</td></tr>
+    <tr><th>상태</th><td colspan="3"><b>D6 부분 검증 · 조건부 종결.</b> 첫 배치 효과 확인, 기제는 일부(시동 폐기)만 확인. 대책은 유지하나 효과는 검증하지 못함</td></tr>
+  </table>
+
+  <div class="strip" aria-label="단계별 상태">
+    <div><b>D1</b><i class="s-na">가상 구성</i></div>
+    <div><b>D2</b><i class="s-done">완료</i></div>
+    <div><b>D3</b><i class="s-na">해당 없음</i></div>
+    <div><b>D4</b><i class="s-part">부분 확정</i></div>
+    <div><b>D5</b><i class="s-part">채택·제안</i></div>
+    <div><b>D6</b><i class="s-part">부분 검증</i></div>
+    <div><b>D7</b><i class="s-done">계획 수립</i></div>
+    <div><b>D8</b><i class="s-part">조건부 종결</i></div>
+  </div>
+
+  <p class="notice">8D는 보통 부적합 한 건에 쓰는 양식이다. 이 보고서는 만성 수율 손실을 DMAIC로 조사한 결과를 8D 항목에 맞춰 옮겼다. 공개 데이터(Žagar &amp; Mihelič 2022, <i>Scientific Data</i> 9:99)로 한 회고 조사라 현장 확인은 하지 못했다. <span class="as">(가정)</span> 표시는 데이터로 확인하지 않은 내용이다.</p>
+
+  <section>
+    <h2><span class="d">D1</span>팀 구성<span class="st">가상</span></h2>
+    <table>
+      <tr><th style="width:15%">챔피언</th><td>생산 부서장</td><th style="width:15%">리더</th><td>6시그마 BB</td></tr>
+      <tr><th>구성원</th><td colspan="3">타정 공정 엔지니어 · 생산 계획 · QA · QC</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="d">D2</span>문제 기술</h2>
+    <p class="lead">17개월 동안 타정 공정의 배치 수율 손실은 1.62%(함량 구성 표준화, 배치 크기 가중), 1,004만 정(연 709만 정)이었다. 손실은 캠페인의 첫 배치에 몰려 있다.</p>
+    <div class="two">
+      <table>
+        <tr><th>손실 구성</th><td>미계측 43.1% · 시동 폐기 36.3% · 생산 중 14.1% · 타정 후 6.4%</td></tr>
+        <tr><th>시그마 수준</th><td>DPMO 16,182 · 약 3.64σ (결함 = 버려진 정제)</td></tr>
+        <tr><th>품질 비용</th><td>연 €3.5만 ~ 35.4만 (정제 단가 가정)</td></tr>
+        <tr><th>목표</th><td>1.62 → 1.48% (시동 폐기 격차의 절반, 검증 전 고정)</td></tr>
+        <tr><th>측정 체계</th><td>%GRR 유사치 21~43%. 0.1%p 수준 변화는 가려내기 어렵다</td></tr>
+      </table>
+      <div class="fig">
+        <svg viewBox="0 0 300 150" role="img" aria-label="캠페인 안 순서별 평균 손실. 첫 배치 2.56%, 2번째 1.75, 3번째 1.58, 4번째 1.63, 5번째 1.70, 6번째 이후 1.66">
+          <line x1="28" x2="296" y1="126" y2="126" stroke="#c2c2c2"/>
+          <line x1="28" x2="296" y1="86" y2="86" stroke="#e7e7e7"/><line x1="28" x2="296" y1="46" y2="46" stroke="#e7e7e7"/><line x1="28" x2="296" y1="6" y2="6" stroke="#e7e7e7"/>
+          <text x="22" y="129" text-anchor="end">0%</text><text x="22" y="89" text-anchor="end">1%</text><text x="22" y="49" text-anchor="end">2%</text><text x="22" y="9" text-anchor="end">3%</text>
+          <g>
+            <path d="M43,126 V27.6 Q43,23.6 47,23.6 H59 Q63,23.6 63,27.6 V126 Z" fill="#f47230"/><text x="53" y="19" text-anchor="middle" class="v">2.56</text><text x="53" y="139" text-anchor="middle">1번째</text>
+            <path d="M88,126 V60 Q88,56 92,56 H104 Q108,56 108,60 V126 Z" fill="#257de0"/><text x="98" y="51" text-anchor="middle" class="v">1.75</text><text x="98" y="139" text-anchor="middle">2</text>
+            <path d="M133,126 V66.8 Q133,62.8 137,62.8 H149 Q153,62.8 153,66.8 V126 Z" fill="#257de0"/><text x="143" y="58" text-anchor="middle" class="v">1.58</text><text x="143" y="139" text-anchor="middle">3</text>
+            <path d="M178,126 V64.8 Q178,60.8 182,60.8 H194 Q198,60.8 198,64.8 V126 Z" fill="#257de0"/><text x="188" y="56" text-anchor="middle" class="v">1.63</text><text x="188" y="139" text-anchor="middle">4</text>
+            <path d="M223,126 V62 Q223,58 227,58 H239 Q243,58 243,62 V126 Z" fill="#257de0"/><text x="233" y="53" text-anchor="middle" class="v">1.70</text><text x="233" y="139" text-anchor="middle">5</text>
+            <path d="M268,126 V63.6 Q268,59.6 272,59.6 H284 Q288,59.6 288,63.6 V126 Z" fill="#257de0"/><text x="278" y="55" text-anchor="middle" class="v">1.66</text><text x="278" y="139" text-anchor="middle">6+</text>
+          </g>
+        </svg>
+        <div class="cap">그림 1. 캠페인 안 순서별 평균 손실 (분석 기간 621배치). 첫 배치만 높고 둘째부터 평평하다</div>
+      </div>
+    </div>
+    <h3>IS / IS NOT</h3>
+    <table>
+      <tr><th style="width:15%"></th><th>IS (해당)</th><th>IS NOT (해당 아님)</th></tr>
+      <tr><th>어느 배치</th><td>캠페인 첫 배치: 평균 2.56%</td><td>둘째 배치부터: 1.58~1.75%</td></tr>
+      <tr><th>어느 함량</th><td>네 함량 모두 첫 배치가 높다 (+0.54 ~ +2.00%p)</td><td>특정 함량만의 현상이 아니다</td></tr>
+      <tr><th>어느 손실 항목</th><td>미계측 손실 +0.57%p, 시동 폐기 +0.30%p</td><td>생산 중 폐기 +0.04%p (차이 거의 없음)</td></tr>
+      <tr><th>무엇과 무관</th><td></td><td>원료·설정값 후보 25개: Holm 보정 뒤 유의한 것 없음</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="d">D3</span>봉쇄 조치<span class="st">제품 봉쇄 해당 없음</span></h2>
+    <ul>
+      <li><b>제품 봉쇄: 해당 없음.</b> 손실은 공정 안에서 버려진 정제라 출하되지 않는다. 다만 보조 CTQ인 용출은 여유가 작아(20mg Ppk 0.37) 수율 대책이 용출을 해치지 않는지 따로 감시한다</li>
+      <li><b>임시 조치 (제안):</b> 정당한 사유 없는 1~2배치 캠페인을 생산 계획 단계에서 보류하고 같은 제품 주문과 합칠 수 있는지 검토한다 <span class="as">(가정: 계획 여유 있음)</span></li>
+      <li><b>분석 보호:</b> 손실이 가장 큰 배치 82(9.43%)를 빼도 첫 배치 효과 +0.96%p, 캠페인 길이 효과 −0.67%p로 방향이 같다</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="d">D4</span>근본 원인<span class="st">발생 원인 부분 확정 · 유출 원인 유력</span></h2>
+    <p class="lead">캠페인 첫 배치가 손실을 +1.00%p (95% 0.72 ~ 1.28) 더 낸다. 네 함량 모두 같은 방향이고, 검증 기간에서도 +0.74%p로 다시 나타났다(탐색).</p>
+    <table>
+      <tr><th>첫 배치 추가 손실의 몫</th><th class="num">크기</th><th>기제</th></tr>
+      <tr><td>시동 폐기</td><td class="num">+0.30%p</td><td><b>확인.</b> 시동 때 충전 깊이 조정 폭이 클수록 폐기가 많다 (1 SD당 +0.21, 로그). 방향은 미정</td></tr>
+      <tr><td>미계측 손실</td><td class="num">+0.57%p</td><td><b>미확인.</b> 위치(첫 배치)만 안다. 샘플·잔량·분진·기록 오차가 섞인 잔차</td></tr>
+      <tr><td>그 밖</td><td class="num">+0.14%p</td><td>생산 중 폐기 +0.04, 타정 후 +0.10</td></tr>
+      <tr><td colspan="3" style="font-size:8.5pt;color:var(--ink-2)">몫별 값은 총 효과 +1.01%p인 모형에서 나왔다. 주 구간(+1.00)과 모형이 달라 합이 조금 다르다</td></tr>
+    </table>
+    <p>첫 배치 손실은 캠페인마다 한 번 생기고, 캠페인이 길면 여러 배치에 나뉜다(희석). 3배치 이상 캠페인의 배치는 손실이 −0.82%p 낮다 (95% −1.30 ~ −0.44). 역인과(손실이 커서 캠페인이 끝남)는 네 검정에서 증거가 없었다.</p>
+    <div class="two">
+      <div>
+        <h3>5 Whys · 발생 경로</h3>
+        <ol>
+          <li>손실 1.62% → 첫 배치가 +1.0%p 더 내고, 짧은 캠페인이 많을수록 그 몫이 커진다</li>
+          <li>첫 배치가 더 냄 → 제품 교체 후 시동에서 설비를 다시 맞추며 정제가 버려지고, 계수기에 안 잡히는 손실도 생긴다</li>
+          <li>시동 폐기가 많음 → 충전 깊이 조정 폭이 클수록 폐기가 많다 <span class="as">(가정: 방향)</span></li>
+          <li>조정 폭이 큼 → 시동 초기 설정값이 제품마다 고정돼 있지 않거나 이전 제품 조건에서 출발한다 <span class="as">(가정)</span></li>
+          <li>그런 이유 → 시동 조건을 최적화한 근거(DOE)가 없다 <span class="as">(가정)</span></li>
+        </ol>
+      </div>
+      <div>
+        <h3>유출 원인 (유력) · 왜 드러나지 않았나</h3>
+        <ul>
+          <li>수율을 배치 합격 여부로만 봤고, 캠페인 안 위치별 손실 지표가 없었다 <span class="as">(가정)</span></li>
+          <li>손실의 43%가 계수기에 안 잡히는 미계측 손실이라 항목별 원인 추적이 안 됐다</li>
+          <li>기록 수율과 계수기 수율을 대조하는 절차가 없었다 <span class="as">(유력, 절차서 확인 전 · 배치 82 8D)</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="d">D5</span>영구 대책</h2>
+    <table>
+      <tr><th>구분</th><th>대책</th><th>근거</th><th>상태</th></tr>
+      <tr><td style="white-space:nowrap">발생 (희석)</td><td><b>같은 제품 캠페인을 3배치 이상으로 계획</b></td><td>배치 비교 −0.82%p (이미 89.7%가 지켜 공장 전체 효과는 아님). 최대 3개월 앞당겨 합치면 교체 25회 감소, 연 34만 정 절감, 1.62 → 1.54%</td><td>채택</td></tr>
+      <tr><td style="white-space:nowrap">발생 (근본)</td><td><b>시동 폐기 DOE</b>: 충전 깊이 초기 설정, 시동 속도 상승, 예압, 세팅용 시험 정제 관리 2^(4−1)</td><td>효과 상한이 희석보다 크다. 주효과 0.5%p를 검정력 80%로 보려면 42회</td><td>제안</td></tr>
+      <tr><td>측정</td><td>샘플 수, 호퍼 잔량, 분진 칭량 기록</td><td>미계측 손실(43%)의 정체를 밝혀야 0.1%p 단위 개선을 확인할 수 있다</td><td>제안</td></tr>
+    </table>
+    <p><b>한계.</b> 캠페인 규칙만으로는 목표 격차의 15~54%만 메운다(15%는 시동 폐기 몫만 셀 때). 문턱 3배치는 같은 데이터에서 골라 효과가 부풀었을 수 있다.
+    <b>위험 평가.</b> pFMEA에서 캠페인 병합의 심각도 8 이상 3건(세척 밸리데이션 최대 캠페인 길이 초과 S9, 세척 전 대기 시간 초과, 다른 제품 생산 지연)을 먼저 다룬다. 캠페인 병합은 ICH Q10 변경관리를 거친다.</p>
+  </section>
+
+  <section>
+    <h2><span class="d">D6</span>실행과 검증<span class="st">부분 검증</span></h2>
+    <p>공장에서 실행할 수 없어, 분석에 쓰지 않은 뒤 기간 384배치에 판정 기준과 코드를 먼저 커밋하고 한 번 대어 봤다.</p>
+    <table>
+      <tr><th>가설</th><th>판정</th><th>숫자</th></tr>
+      <tr><td>H1 손실 예측 모델이 기준선보다 낫다</td><td><span class="verdict v-good" data-i="✓">통과</span></td><td>MAE 0.576 대 0.664</td></tr>
+      <tr><td>H2 캠페인 규칙의 효과가 0보다 크다</td><td><span class="verdict v-na" data-i="–">판정 불가</span></td><td>지킴 55 대 안 지킴 2캠페인 (최소 8). 설계 행렬 rank도 부족</td></tr>
+      <tr><td>H3 관리도 신호율 6.96% 이하</td><td><span class="verdict v-good" data-i="✓">통과</span></td><td>6.25% (24 / 384배치)</td></tr>
+      <tr><td>H4 90% 예측 구간 포함률</td><td><span class="verdict v-crit" data-i="✕">불통과</span></td><td>95.8%, 구간이 너무 넓다</td></tr>
+    </table>
+    <ul>
+      <li><b>원인은 검증 기간에도 다시 나타났다.</b> 첫 배치 효과 +0.74%p (0.40 ~ 1.08). 사전 등록하지 않은 탐색 결과</li>
+      <li><b>대책 효과는 검증하지 못했다.</b> 공장이 이미 긴 캠페인으로 돌아(3배치 이상 비율 89.7% → 98.7%) 대조군이 사라졌다. 또 판정 가드가 관심 계수가 아니라 설계 행렬 전체 rank를 봐서 판정을 막았다. 열기 전에 점검할 수 있었던 <b>이 과제의 실수</b>다</li>
+      <li>탐색으로 본 희석 효과는 약 0.05%p(점추정)로 기간 사이 변동과 구분할 수 없었다</li>
+      <li>추정 효과 −0.82%p를 다시 보려면 짧은 캠페인 17~24개가 필요하고, 지금 속도로 최대 13년이 걸린다</li>
+      <li>규칙은 추가 비용이 거의 없어 결과와 상관없이 유지하고, 검증 자원은 DOE에 쓴다</li>
+      <li>검증 기간 손실은 1.80%로 높았다. 거의 5mg(캠페인 3개, 2.32 → 3.18%) 때문이며 5mg을 빼면 두 기간이 같다(1.47 대 1.46%). 원인 미상</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="d">D7</span>재발 방지</h2>
+    <table>
+      <tr><th>#</th><th>관리 항목</th><th>주기</th><th>기준</th></tr>
+      <tr><td>1</td><td>캠페인 규칙 준수율 (3개월 이동)</td><td>월</td><td>경고 &lt; 80%, 조치 &lt; 70%</td></tr>
+      <tr><td>2</td><td>손실 잔차 관리도 A·B·C</td><td>배치마다</td><td>관리 한계 밖</td></tr>
+      <tr><td>3</td><td>시동 폐기 관리도 D</td><td>배치마다</td><td>관리 한계 밖</td></tr>
+      <tr><td>4</td><td>기록 수율 − 계수기 수율 대조</td><td>판정 전</td><td>|차이| ≤ 2%p</td></tr>
+      <tr><td>5</td><td>개선 효과 재추정</td><td>분기</td><td>95% 구간 상한 &lt; 0</td></tr>
+      <tr><td>6</td><td>관리 한계 재설정</td><td>연 1회 · 공정 변경 시</td><td>변경관리 승인 후</td></tr>
+    </table>
+    <p>관리도는 손실이 2.2배가 되는 이동을 10배치 안에 84% 잡지만 목표 개선폭(0.14%p)은 볼 수 없다. 그래서 효과는 준수율과 분기 재추정으로 본다. 신호가 나면 OCAP에 따라 판정 보류·일탈·CAPA로 넘기고(ALCOA+), 결과는 CPV와 APQR로 연결한다. 같은 설비의 다른 제품 캠페인 계획에도 수평 전개한다 <span class="as">(가정)</span>.</p>
+  </section>
+
+  <section>
+    <h2><span class="d">D8</span>종결과 남은 일<span class="st">조건부 종결</span></h2>
+    <div class="two">
+      <div>
+        <h3>열린 항목</h3>
+        <ol>
+          <li>시동 폐기 DOE (먼저 첫 배치 정제 수지 현장 실측)</li>
+          <li>미계측 손실의 정체: 칭량 기록부터</li>
+          <li>5mg 손실 상승 조사</li>
+          <li>다음 검증: 대조군 소멸에 대비한 대체 판정을 미리 둔다</li>
+        </ol>
+      </div>
+      <div>
+        <h3>배운 점</h3>
+        <ul>
+          <li>원인 확인과 대책 효과 확인은 다른 일이다</li>
+          <li>희석은 손실을 나눌 뿐 줄이지 않는다. 목표에는 시동 폐기 자체를 줄여야 닿는다</li>
+          <li>손실의 절반 가까이가 측정되지 않으면 측정 체계부터 고쳐야 개선을 확인할 수 있다</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="sign" aria-label="결재란 (가상)">
+    <div><b>작성 · 6시그마 BB</b><span>서명 / 날짜</span></div>
+    <div><b>검토 · QA</b><span>서명 / 날짜</span></div>
+    <div><b>승인 · 챔피언</b><span>서명 / 날짜</span></div>
+  </div>
+  <div class="foot"><span>근거: DMAIC 최종 보고서와 단계별 문서 (github.com/kasangyong/sixsigma-dmaic). 이 보고서에 새 분석은 없다.</span><span>8D-2026-002 Rev. 0</span></div>
+</article>
+</body>
+</html>
