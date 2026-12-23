@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<title>DMAIC 최종 보고서 · 정제 타정 공정 배치 수율 손실</title>
+<meta name="description" content="공개 제약 생산 데이터 1,005배치로 진행한 6시그마 DMAIC 과제의 최종 보고서">
+<style>
+:root { color-scheme: light; --page: #f2f4f7; --surface: #fff; --surface-2: #f7f8fa; --ink: #191919; --ink-2: #5f6670; --ink-3: #8a9099;
+  --line: #dde1e7; --grid: #e7e7e7; --bar: #13233f; --accent: #257de0; --accent-bg: #e8f0fc;
+  --good: #0aac23; --good-text: #006c10; --warn: #fbb315; --crit: #dc3c3d; }
+:root[data-theme="dark"] { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --surface-2: #202224; --ink: #efefef; --ink-2: #a3a8ae; --ink-3: #7d8288;
+  --line: #2e3033; --grid: #303030; --bar: #0f1622; --accent: #338ced; --accent-bg: #1c2a3f; --good-text: #53c556; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-padding-top: 64px; }
+body { background: var(--page); color: var(--ink); font: 15px/1.75 "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  letter-spacing: -0.01em; font-feature-settings: "tnum"; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+.topbar { position: sticky; top: 0; z-index: 10; height: 52px; background: var(--bar); color: #e9eef6; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.topbar .logo { width: 30px; height: 30px; border-radius: 5px; background: #257de0; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.topbar .t { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.topbar .sp { flex: 1; }
+.topbar a, .topbar button { color: #e9eef6; text-decoration: none; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); border-radius: 6px;
+  padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.topbar a.primary { background: #257de0; border-color: #257de0; color: #fff; font-weight: 600; }
+@media (max-width: 760px) { .topbar .t { display: none; } }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { display: none; } }
+.toc { position: sticky; top: 74px; align-self: start; font-size: 13px; }
+.toc h4 { font-size: 11px; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 8px 10px; }
+.toc a { display: block; padding: 5px 10px; border-left: 2px solid var(--line); color: var(--ink-2); text-decoration: none; line-height: 1.45; }
+.toc a:hover { color: var(--ink); }
+.toc a.on { border-left-color: var(--accent); color: var(--accent); font-weight: 600; background: var(--accent-bg); }
+.doc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 36px 44px 44px; box-shadow: 0 1px 2px rgba(16,24,40,.04); min-width: 0; }
+@media (max-width: 760px) { .doc { padding: 22px 18px; } }
+.kicker { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
+.doc h1 { font-size: 27px; line-height: 1.35; margin: 4px 0 6px; letter-spacing: -0.035em; }
+.doc h1 + p { color: var(--ink-2); font-size: 14px; margin-top: 0; padding-bottom: 18px; border-bottom: 2px solid var(--bar); }
+.doc h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); letter-spacing: -0.03em; }
+.doc h3 { font-size: 16px; margin: 26px 0 8px; }
+.doc p { margin: 10px 0; }
+.doc ul, .doc ol { padding-left: 22px; margin: 8px 0; }
+.doc li { margin: 4px 0; }
+.doc strong { font-weight: 700; }
+.doc code { font-family: ui-monospace, Consolas, monospace; font-size: .86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.doc pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+.doc pre code { background: none; border: 0; padding: 0; }
+.tw { overflow-x: auto; margin: 12px 0; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 13.5px; line-height: 1.6; }
+.doc th, .doc td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.doc th { background: var(--surface-2); color: var(--ink-2); font-weight: 600; white-space: nowrap; border-bottom-color: var(--line); }
+.doc td:first-child { font-weight: 600; white-space: nowrap; }
+.st { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+.st::before { content: attr(data-i); width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; color: #fff; background: var(--c); }
+.st.good { --c: var(--good); color: var(--good-text); }
+.st.crit { --c: var(--crit); color: var(--crit); }
+.st.na { --c: var(--warn); } .st.na::before { color: #191919; }
+.ext::after { content: " ↗"; font-size: .85em; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+#err { color: var(--crit); }
+@page { size: A4; margin: 14mm; }
+@media print {
+  .topbar, .toc { display: none; }
+  body { background: #fff; font-size: 10.5pt; }
+  .layout { display: block; padding: 0; max-width: none; }
+  .doc { border: 0; box-shadow: none; padding: 0; }
+  .doc h2 { break-after: avoid; }
+  .doc table, .doc pre { break-inside: avoid; }
+  .st, .doc th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="./" aria-label="대시보드로">← 대시보드</a>
+  <span class="t">DMAIC 최종 보고서</span>
+  <span class="sp"></span>
+  <a class="primary" href="8d.html">8D 보고서</a>
+  <a href="https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/final-report.md">원문 (GitHub)</a>
+  <button type="button" id="theme">다크</button>
+  <button type="button" onclick="print()">인쇄 / PDF</button>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="목차"><h4>목차</h4><div id="toc"></div></nav>
+  <article class="doc">
+    <div class="kicker">SIX SIGMA · DMAIC FINAL REPORT</div>
+    <div id="content"><p>보고서를 불러오는 중…</p></div>
+    <div class="foot">원문은 저장소의 docs/final-report.md다. 이 페이지는 같은 파일을 그대로 보여 준다. 단계별 문서 링크는 GitHub로 열린다.</div>
+  </article>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script>
+"use strict";
+const REPO = "https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/";
+const root = document.documentElement;
+const saved = localStorage.getItem("ss-theme");
+if (saved) root.dataset.theme = saved;
+else if (matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+const tb = document.getElementById("theme");
+const label = () => { tb.textContent = root.dataset.theme === "dark" ? "라이트" : "다크"; };
+label();
+tb.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; localStorage.setItem("ss-theme", root.dataset.theme); label(); });
+
+function slug(s, i) { return "s" + i + "-" + s.replace(/[^\w가-힣]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); }
+
+fetch("final-report.md").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(md => {
+  const box = document.getElementById("content");
+  // ranges like 21~43% must not become strikethrough; also, CommonMark does not close **bold** when punctuation is followed by Hangul (e.g. **36%**다); pre-mark those spans
+  const fixed = md.split(/(```[\s\S]*?```)/).map((part, i) => i % 2 ? part : part.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>").replace(/~/g, "&#126;")).join("");
+  box.innerHTML = marked.parse(fixed);
+
+  // links: the 8D report opens the in-site page; other docs open on GitHub
+  box.querySelectorAll("a[href]").forEach(a => {
+    const h = a.getAttribute("href");
+    if (/^(https?:|#|mailto:)/.test(h)) { if (/^https?:/.test(h)) a.classList.add("ext"); return; }
+    if (h.startsWith("8d/8d-dmaic-yield-loss.md")) { a.href = "8d.html"; return; }
+    a.href = REPO + h; a.classList.add("ext");
+  });
+
+  // wide tables scroll on small screens
+  box.querySelectorAll("table").forEach(t => { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); });
+
+  // verdict words become status marks (icon + text, never color alone)
+  const kinds = { "통과": ["good", "✓"], "불통과": ["crit", "✕"], "판정 불가": ["na", "–"] };
+  box.querySelectorAll("td strong").forEach(s => {
+    const k = kinds[s.textContent.trim()];
+    if (k) { s.classList.add("st", k[0]); s.dataset.i = k[1]; }
+  });
+
+  // table of contents from h2
+  const toc = document.getElementById("toc");
+  const heads = [...box.querySelectorAll("h2")];
+  heads.forEach((hd, i) => {
+    hd.id = slug(hd.textContent, i);
+    const a = document.createElement("a"); a.href = "#" + hd.id; a.textContent = hd.textContent; toc.appendChild(a);
+  });
+  const links = [...toc.querySelectorAll("a")];
+  const spy = () => {
+    let cur = 0;
+    heads.forEach((hd, i) => { if (hd.getBoundingClientRect().top < 120) cur = i; });
+    links.forEach((a, i) => a.classList.toggle("on", i === cur));
+  };
+  addEventListener("scroll", spy, { passive: true }); spy();
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+}).catch(e => {
+  document.getElementById("content").innerHTML = '<p id="err">보고서를 불러오지 못했습니다. <a href="https://github.com/kasangyong/sixsigma-dmaic/blob/main/docs/final-report.md">GitHub 원문</a>에서 볼 수 있습니다.</p>';
+  console.error(e);
+});
+</script>
+</body>
+</html>

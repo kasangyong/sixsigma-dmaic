@@ -334,7 +334,8 @@ def main() -> None:
     (SITE / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     for name in IMAGES:
         shutil.copy2(REP / "figures" / name, SITE / "img" / name)
-    print("wrote site/data.json and", len(IMAGES), "image(s)")
+    shutil.copy2(ROOT / "docs" / "final-report.md", SITE / "final-report.md")
+    print("wrote site/data.json, final-report.md and", len(IMAGES), "image(s)")
 
 
 if __name__ == "__main__":
