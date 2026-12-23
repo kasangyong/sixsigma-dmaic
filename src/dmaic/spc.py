@@ -79,3 +79,10 @@ def ppl(x: pd.Series | np.ndarray, lsl: float) -> Capability:
         frac_below_observed=float((values < lsl).mean()),
         frac_below_normal=float(stats.norm.cdf(lsl, mean, sd)),
     )
+
+
+def mean_gain_for_ppl(mean: float, sd: float, lsl: float, target: float) -> float:
+    """How far the mean must rise, at the same spread, for the one-sided index to reach ``target``.
+
+    Zero when the index already meets the target."""
+    return max(0.0, lsl + 3 * target * sd - mean)

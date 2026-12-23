@@ -35,3 +35,9 @@ def test_ppl() -> None:
 def test_elapsed_seconds_restart_per_batch() -> None:
     ts = pd.DataFrame({"batch": [1, 1, 1, 2, 2]})
     assert clean.elapsed_seconds(ts).tolist() == [0, 10, 20, 0, 10]
+
+
+def test_mean_gain_for_ppl() -> None:
+    # mean 83.7, sd 3.3, LSL 80: Ppl 1.0 needs mean 89.9
+    assert spc.mean_gain_for_ppl(83.7, 3.3, 80, 1.0) == pytest.approx(6.2)
+    assert spc.mean_gain_for_ppl(95.0, 3.0, 80, 1.0) == 0.0

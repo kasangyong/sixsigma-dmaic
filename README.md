@@ -31,6 +31,7 @@
 | Control | [control.md](docs/phases/control.md) |
 | 홀드아웃 검증 | [잠금 해제 기록](docs/phases/holdout_unlock.md) · [결과](docs/phases/holdout.md) |
 | 재검증 검정력 | [power.md](docs/phases/power.md) |
+| 사후 보완 분석 (용출 원인, 분산 성분 재추정) | [followup.md](docs/phases/followup.md) |
 
 ## 실행
 

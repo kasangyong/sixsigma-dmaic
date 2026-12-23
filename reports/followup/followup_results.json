@@ -1,0 +1,618 @@
+{
+  "note": "분석 기간만 사용. 홀드아웃을 연 뒤의 사후 탐색이며 사전 등록하지 않았다",
+  "F1_screen_pre_batch": [
+    {
+      "x": "api_l_impurity",
+      "coef_per_sd": 0.6799,
+      "se": 0.2554,
+      "p": 0.0078,
+      "n": 494,
+      "p_holm": 0.1942,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "lactose_sieve0045",
+      "coef_per_sd": 0.4687,
+      "se": 0.2389,
+      "p": 0.0498,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "smcc_td",
+      "coef_per_sd": -0.3796,
+      "se": 0.2377,
+      "p": 0.1102,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "starch_water",
+      "coef_per_sd": 0.341,
+      "se": 0.2278,
+      "p": 0.1343,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "smcc_ps01",
+      "coef_per_sd": 0.2378,
+      "se": 0.2138,
+      "p": 0.2662,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "api_ps05",
+      "coef_per_sd": -0.3025,
+      "se": 0.2939,
+      "p": 0.3034,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "api_ps09",
+      "coef_per_sd": -0.259,
+      "se": 0.2612,
+      "p": 0.3214,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    },
+    {
+      "x": "main_CompForce mean",
+      "coef_per_sd": -0.3458,
+      "se": 0.4002,
+      "p": 0.3876,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "배치 전 (원료·설정값)"
+    }
+  ],
+  "F1_screen_pre_batch_holm_sig": [],
+  "F1_screen_inprocess": [
+    {
+      "x": "ejection_max",
+      "coef_per_sd": 0.2432,
+      "se": 0.0988,
+      "p": 0.0139,
+      "n": 621,
+      "p_holm": 0.3889,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "tbl_fill_mean",
+      "coef_per_sd": 1.6863,
+      "se": 0.7707,
+      "p": 0.0287,
+      "n": 621,
+      "p_holm": 0.774,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "tbl_speed_change",
+      "coef_per_sd": 0.1914,
+      "se": 0.0875,
+      "p": 0.0288,
+      "n": 621,
+      "p_holm": 0.774,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "Startup_main_CompForce_mean",
+      "coef_per_sd": -0.4886,
+      "se": 0.2964,
+      "p": 0.0993,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "tbl_rsd_weight",
+      "coef_per_sd": 0.1742,
+      "se": 0.1265,
+      "p": 0.1685,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "stiffness_mean",
+      "coef_per_sd": 0.1672,
+      "se": 0.1281,
+      "p": 0.1918,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "tbl_min_thickness",
+      "coef_per_sd": 2.34,
+      "se": 1.8481,
+      "p": 0.2054,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "tbl_fill_sd",
+      "coef_per_sd": 0.187,
+      "se": 0.1489,
+      "p": 0.2093,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "tbl_tensile",
+      "coef_per_sd": 0.5533,
+      "se": 0.4557,
+      "p": 0.2246,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    },
+    {
+      "x": "SREL_production_mean",
+      "coef_per_sd": 0.219,
+      "se": 0.1856,
+      "p": 0.2381,
+      "n": 621,
+      "p_holm": 1.0,
+      "family": "공정 중·중간품 (연관)"
+    }
+  ],
+  "F1_screen_inprocess_holm_sig": [],
+  "F1_first_batch_effect": {
+    "coef": 0.322,
+    "ci95": [
+      -0.327,
+      0.972
+    ],
+    "p": 0.331
+  },
+  "F1_r2": {
+    "strength_only": 0.372,
+    "code": 0.44
+  },
+  "F1_pooled_correlation": {
+    "strength_mg": -0.53,
+    "tbl_min_weight": -0.502,
+    "tbl_max_hardness": -0.352,
+    "main_CompForce mean": -0.344,
+    "tbl_tensile": 0.478
+  },
+  "F1_variance_components": {
+    "lbfgs": {
+      "share": {
+        "api_lot": 0.108,
+        "campaign": 0.067,
+        "code": 0.097,
+        "residual": 0.728
+      },
+      "var": {
+        "api_lot": 1.3455,
+        "campaign": 0.8442,
+        "code": 1.2108,
+        "residual": 9.1116
+      },
+      "llf": -1622.146,
+      "converged": true,
+      "warnings": []
+    },
+    "powell": {
+      "share": {
+        "api_lot": 0.104,
+        "campaign": 0.069,
+        "code": 0.097,
+        "residual": 0.73
+      },
+      "var": {
+        "api_lot": 1.2997,
+        "campaign": 0.8589,
+        "code": 1.2115,
+        "residual": 9.1272
+      },
+      "llf": -1622.148,
+      "converged": true,
+      "warnings": []
+    },
+    "nm": {
+      "share": {
+        "api_lot": 0.108,
+        "campaign": 0.067,
+        "code": 0.097,
+        "residual": 0.728
+      },
+      "var": {
+        "api_lot": 1.3456,
+        "campaign": 0.8441,
+        "code": 1.2103,
+        "residual": 9.1117
+      },
+      "llf": -1622.146,
+      "converged": true,
+      "warnings": []
+    },
+    "lbfgs_no_api_lot": {
+      "share": {
+        "campaign": 0.141,
+        "code": 0.094,
+        "residual": 0.765
+      },
+      "var": {
+        "campaign": 1.7658,
+        "code": 1.1743,
+        "residual": 9.563
+      },
+      "llf": -1624.941,
+      "converged": true,
+      "warnings": []
+    },
+    "lbfgs_no_campaign": {
+      "share": {
+        "api_lot": 0.158,
+        "code": 0.102,
+        "residual": 0.74
+      },
+      "var": {
+        "api_lot": 1.996,
+        "code": 1.2845,
+        "residual": 9.3136
+      },
+      "llf": -1623.751,
+      "converged": true,
+      "warnings": []
+    }
+  },
+  "F1_vc_lr_stat": {
+    "api_lot": 5.59,
+    "campaign": 3.21
+  },
+  "F1_capability_gap": [
+    {
+      "strength_mg": 5,
+      "n": 226,
+      "mean": 89.26,
+      "sd": 3.55,
+      "ppl": 0.87,
+      "below_observed": 0.0,
+      "mean_gain_for_ppl_1_00": 1.39,
+      "mean_gain_for_ppl_1_33": 4.93,
+      "sd_for_ppl_1_00_at_current_mean": 3.09
+    },
+    {
+      "strength_mg": 10,
+      "n": 122,
+      "mean": 85.57,
+      "sd": 3.32,
+      "ppl": 0.56,
+      "below_observed": 0.016,
+      "mean_gain_for_ppl_1_00": 4.4,
+      "mean_gain_for_ppl_1_33": 7.73,
+      "sd_for_ppl_1_00_at_current_mean": 1.86
+    },
+    {
+      "strength_mg": 20,
+      "n": 208,
+      "mean": 83.71,
+      "sd": 3.31,
+      "ppl": 0.37,
+      "below_observed": 0.082,
+      "mean_gain_for_ppl_1_00": 6.23,
+      "mean_gain_for_ppl_1_33": 9.54,
+      "sd_for_ppl_1_00_at_current_mean": 1.24
+    },
+    {
+      "strength_mg": 40,
+      "n": 65,
+      "mean": 82.4,
+      "sd": 3.82,
+      "ppl": 0.21,
+      "below_observed": 0.169,
+      "mean_gain_for_ppl_1_00": 9.07,
+      "mean_gain_for_ppl_1_33": 12.89,
+      "sd_for_ppl_1_00_at_current_mean": 0.8
+    }
+  ],
+  "F1_lever_reach_20mg": [
+    {
+      "x": "api_l_impurity",
+      "family": "배치 전 (원료·설정값)",
+      "coef_per_sd": 0.68,
+      "p_holm": 0.1942,
+      "sd_needed_for_20mg_ppl_1": 9.2,
+      "within_code_p5_p95_in_sd": [
+        -0.81,
+        0.66
+      ]
+    },
+    {
+      "x": "ejection_max",
+      "family": "공정 중·중간품 (연관)",
+      "coef_per_sd": 0.243,
+      "p_holm": 0.3889,
+      "sd_needed_for_20mg_ppl_1": 25.6,
+      "within_code_p5_p95_in_sd": [
+        -0.73,
+        0.66
+      ]
+    },
+    {
+      "x": "tbl_fill_mean",
+      "family": "공정 중·중간품 (연관)",
+      "coef_per_sd": 1.686,
+      "p_holm": 0.774,
+      "sd_needed_for_20mg_ppl_1": 3.7,
+      "within_code_p5_p95_in_sd": [
+        -0.26,
+        0.32
+      ]
+    },
+    {
+      "x": "tbl_speed_change",
+      "family": "공정 중·중간품 (연관)",
+      "coef_per_sd": 0.191,
+      "p_holm": 0.774,
+      "sd_needed_for_20mg_ppl_1": 32.5,
+      "within_code_p5_p95_in_sd": [
+        -0.4,
+        0.73
+      ]
+    },
+    {
+      "x": "lactose_sieve0045",
+      "family": "배치 전 (원료·설정값)",
+      "coef_per_sd": 0.469,
+      "p_holm": 1.0,
+      "sd_needed_for_20mg_ppl_1": 13.3,
+      "within_code_p5_p95_in_sd": [
+        -2.19,
+        1.74
+      ]
+    },
+    {
+      "x": "Startup_main_CompForce_mean",
+      "family": "공정 중·중간품 (연관)",
+      "coef_per_sd": -0.489,
+      "p_holm": 1.0,
+      "sd_needed_for_20mg_ppl_1": 12.8,
+      "within_code_p5_p95_in_sd": [
+        -0.67,
+        0.73
+      ]
+    }
+  ],
+  "F2_partial_dependence": {
+    "tbl_speed_0_duration": {
+      "grid_min": 18.514,
+      "grid_max": 176.412,
+      "pred_at_min": 1.532,
+      "pred_at_max": 2.264,
+      "range_pp": 0.795
+    },
+    "size": {
+      "grid_min": 240000.0,
+      "grid_max": 4800000.0,
+      "pred_at_min": 2.128,
+      "pred_at_max": 1.694,
+      "range_pp": 0.434
+    },
+    "fom_change": {
+      "grid_min": 4.0,
+      "grid_max": 25.0,
+      "pred_at_min": 1.707,
+      "pred_at_max": 2.434,
+      "range_pp": 0.736
+    },
+    "tbl_speed_change": {
+      "grid_min": 0.857,
+      "grid_max": 10.056,
+      "pred_at_min": 1.672,
+      "pred_at_max": 2.174,
+      "range_pp": 0.502
+    },
+    "campaign_pos": {
+      "grid_min": 1.0,
+      "grid_max": 17.0,
+      "pred_at_min": 2.171,
+      "pred_at_max": 1.764,
+      "range_pp": 0.407
+    },
+    "Startup_tbl_fill_maxDifference": {
+      "grid_min": 0.08,
+      "grid_max": 1.42,
+      "pred_at_min": 1.776,
+      "pred_at_max": 2.022,
+      "range_pp": 0.301
+    }
+  },
+  "F3_variance_components_fits": {
+    "reml_default_as_in_A6": {
+      "share": {
+        "api_lot": 0.111,
+        "campaign": 0.056,
+        "code": 0.26,
+        "residual": 0.572
+      },
+      "var": {
+        "api_lot": 0.1477,
+        "campaign": 0.074,
+        "code": 0.3452,
+        "residual": 0.7588
+      },
+      "llf": -870.582,
+      "converged": true,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "reml_lbfgs": {
+      "share": {
+        "api_lot": 0.006,
+        "campaign": 0.122,
+        "code": 0.133,
+        "residual": 0.74
+      },
+      "var": {
+        "api_lot": 0.0062,
+        "campaign": 0.1333,
+        "code": 0.1453,
+        "residual": 0.8091
+      },
+      "llf": -864.993,
+      "converged": true,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "reml_bfgs": {
+      "share": {
+        "api_lot": 0.07,
+        "campaign": 0.013,
+        "code": 0.34,
+        "residual": 0.577
+      },
+      "var": {
+        "api_lot": 0.0986,
+        "campaign": 0.0184,
+        "code": 0.4777,
+        "residual": 0.8096
+      },
+      "llf": -872.224,
+      "converged": false,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "reml_powell": {
+      "share": {
+        "api_lot": 0.005,
+        "campaign": 0.122,
+        "code": 0.133,
+        "residual": 0.74
+      },
+      "var": {
+        "api_lot": 0.0057,
+        "campaign": 0.1336,
+        "code": 0.1454,
+        "residual": 0.8094
+      },
+      "llf": -864.993,
+      "converged": true,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "reml_nm": {
+      "share": {
+        "api_lot": 0.006,
+        "campaign": 0.122,
+        "code": 0.133,
+        "residual": 0.74
+      },
+      "var": {
+        "api_lot": 0.0062,
+        "campaign": 0.1334,
+        "code": 0.1454,
+        "residual": 0.8091
+      },
+      "llf": -864.993,
+      "converged": true,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "reml_cg": {
+      "share": {
+        "api_lot": 0.006,
+        "campaign": 0.122,
+        "code": 0.133,
+        "residual": 0.74
+      },
+      "var": {
+        "api_lot": 0.0062,
+        "campaign": 0.1334,
+        "code": 0.1453,
+        "residual": 0.8091
+      },
+      "llf": -864.993,
+      "converged": true,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "ml_lbfgs": {
+      "share": {
+        "api_lot": 0.006,
+        "campaign": 0.124,
+        "code": 0.087,
+        "residual": 0.782
+      },
+      "var": {
+        "api_lot": 0.0066,
+        "campaign": 0.1288,
+        "code": 0.0904,
+        "residual": 0.812
+      },
+      "llf": -860.605,
+      "converged": true,
+      "warnings": [
+        "ConvergenceWarning"
+      ]
+    },
+    "reml_lbfgs_no_api_lot": {
+      "share": {
+        "campaign": 0.125,
+        "code": 0.133,
+        "residual": 0.742
+      },
+      "var": {
+        "campaign": 0.1366,
+        "code": 0.1456,
+        "residual": 0.8119
+      },
+      "llf": -865.007,
+      "converged": true,
+      "warnings": []
+    },
+    "reml_lbfgs_no_campaign": {
+      "share": {
+        "api_lot": 0.066,
+        "code": 0.122,
+        "residual": 0.812
+      },
+      "var": {
+        "api_lot": 0.0702,
+        "code": 0.1301,
+        "residual": 0.8621
+      },
+      "llf": -870.733,
+      "converged": true,
+      "warnings": []
+    }
+  },
+  "F3_reml_share_range": {
+    "api_lot": [
+      0.005,
+      0.006
+    ],
+    "campaign": [
+      0.122,
+      0.122
+    ],
+    "code": [
+      0.133,
+      0.133
+    ],
+    "residual": [
+      0.74,
+      0.74
+    ]
+  }
+}
